@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.Vector;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -115,6 +116,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         // Tạo JFrame và thêm JScrollPane vào giao diện
         add(BorderLayout.NORTH, wrapper);
         add(BorderLayout.CENTER, scrollPane);
+        btn_Search.addMouseListener(this);
         table.addMouseListener(this);
     }
 
@@ -191,6 +193,22 @@ public class UsersGUI extends JPanel implements MouseListener {
                 }
             }
 
+        } else if (source == btn_Search) {
+            String text = input.getText();
+            UserBLL userBLL = new UserBLL();
+            ArrayList<User> list = userBLL.getList();
+            if (!text.isEmpty()) {
+                Iterator<User> iterator = list.iterator();
+
+                while (iterator.hasNext()) {
+                    User u = iterator.next();
+                    if (!u.getFullName().toLowerCase().contains(text.toLowerCase()) && !String.valueOf(u.getId()).equals(text)) {
+                        iterator.remove();  // Xóa phần tử nếu không chứa chuỗi tìm kiếm
+                    }
+                }
+            }
+
+            addDataInTable(list);
         }
     }
 
