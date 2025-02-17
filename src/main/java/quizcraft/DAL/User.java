@@ -55,4 +55,17 @@ public class User {
         return isAdmin;
     }
     
+    public void setEmail(String e){
+        userEmail = e;
+    }
+    
+    public void setFullName(String n){
+        userFullName = n;
+        String[] name = n.split(" ");
+        userName = name[name.length - 1];
+    }
+    
+    public void setPassword(String p){
+        userPassword = p;
+    }
 }

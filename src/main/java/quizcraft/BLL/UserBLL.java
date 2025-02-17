@@ -38,4 +38,9 @@ public class UserBLL {
         UserDAL n = new UserDAL();
         n.add(u);
     }
+    
+    public void update(User u){
+        UserDAL n = new UserDAL();
+        n.update(u);
+    }
 }
