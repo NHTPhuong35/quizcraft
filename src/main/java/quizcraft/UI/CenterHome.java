@@ -73,7 +73,7 @@ public class CenterHome extends JPanel implements MouseListener {
         JPanel JP_infor = new JPanel(new BorderLayout(0, 0));
         JL_name_Account = new JLabel(HomeScreen.inforAccount.getName());
         JL_name_Account.setFont(new Font("Inter", Font.BOLD, 16));
-        int width_JP_infor = (int) JL_name_Account.getPreferredSize().getWidth() + 80;
+        int width_JP_infor = (int) JL_name_Account.getPreferredSize().getWidth() + 100;
         JL_name_Account.setForeground(values.color_violet);
         JL_name_Account.setPreferredSize(new Dimension(2 * width_JP_infor / 3, 30));
         JLabel JL_role = new JLabel((HomeScreen.inforAccount.getIsAdmin() == 1) ? "Quản trị" : "Thí sinh");
@@ -102,7 +102,7 @@ public class CenterHome extends JPanel implements MouseListener {
         JL_hello_Account = new JLabel("     Xin Chào! " + HomeScreen.inforAccount.getFullName());
         JL_hello_Account.setFont(new Font("Inter", Font.BOLD, 19));
         JL_hello_Account.setPreferredSize(new Dimension((int) JL_hello_Account.getPreferredSize().getWidth(), 60));
-        north.add(BorderLayout.WEST, JL_hello_Account);
+        north.add(BorderLayout.CENTER, JL_hello_Account);
         north.add(BorderLayout.EAST, JP_infor);
     }
 
@@ -176,7 +176,7 @@ public class CenterHome extends JPanel implements MouseListener {
         JB_update.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                showUpdateInforAccount();
+                showUpdateInforAccount(f);
             }
         });
         f.add(BorderLayout.SOUTH, JP_wrapBtn);
@@ -190,7 +190,7 @@ public class CenterHome extends JPanel implements MouseListener {
         return f;
     }
 
-    private JFrame showUpdateInforAccount() {
+    private JFrame showUpdateInforAccount(JFrame showInfor) {
         int width = 500;
         JFrame f = new JFrame();
         f.setLayout(new BorderLayout());
@@ -267,9 +267,10 @@ public class CenterHome extends JPanel implements MouseListener {
                     UserBLL userBLL = new UserBLL();
                     userBLL.update(HomeScreen.inforAccount);
                     CustomerAlert c = new CustomerAlert("Lưu thành công!", 1);
-                    JL_hello_Account.setText(fullname);
-                    JL_name_Account.setText(HomeScreen.inforAccount.getName());
                     f.dispose();
+                    showInfor.dispose();
+                    JL_hello_Account.setText("     Xin Chào! "+fullname);
+                    JL_name_Account.setText(HomeScreen.inforAccount.getName());
                 }
 
             }
