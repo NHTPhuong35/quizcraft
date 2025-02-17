@@ -4,6 +4,7 @@ quizcraft\UI\InputTypeText$1.class
 quizcraft\UI\values.class
 quizcraft\UI\InputTypePassword.class
 quizcraft\UI\CenterHome$4.class
+quizcraft\UI\CenterHome$6.class
 quizcraft\UI\CenterHome.class
 quizcraft\UI\UsersGUI.class
 quizcraft\UI\CenterHome$1.class
@@ -19,6 +20,7 @@ quizcraft\UI\CircleButton.class
 quizcraft\UI\WestMenu.class
 quizcraft\UI\InputTypePassword$2.class
 quizcraft\UI\CustomerAlert.class
+quizcraft\UI\CenterHome$5.class
 quizcraft\UI\InputTypePassword$1.class
 quizcraft\UI\SignIn.class
 quizcraft\UI\UsersGUI$1.class

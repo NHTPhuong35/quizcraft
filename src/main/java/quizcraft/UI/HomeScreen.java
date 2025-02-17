@@ -24,6 +24,7 @@ import static quizcraft.UI.CenterHome.setCenterContent;
  * @author hp
  */
 public class HomeScreen extends JFrame implements MouseListener {
+
     public static User inforAccount;
     private int width;
     private int height;
@@ -31,6 +32,7 @@ public class HomeScreen extends JFrame implements MouseListener {
     private JButton btn_minimum;
     private WestMenu westMenu;
     private CenterHome centerHome;
+
     public HomeScreen(User u) {
         inforAccount = new User(u);
         Toolkit toolkit = Toolkit.getDefaultToolkit();
@@ -41,10 +43,10 @@ public class HomeScreen extends JFrame implements MouseListener {
 
         //Left menu
         westMenu = new WestMenu(width / 6, height);
-        
+
         //Content
-        centerHome = new CenterHome(width - (width / 6),height);
-        
+        centerHome = new CenterHome(width - (width / 6), height);
+
         init();
     }
 
@@ -54,8 +56,6 @@ public class HomeScreen extends JFrame implements MouseListener {
         add(BorderLayout.NORTH, northMenu());
         add(BorderLayout.WEST, westMenu);
         add(BorderLayout.CENTER, centerHome);
-        
-        
 
         getContentPane().setBackground(values.color_light_snow);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

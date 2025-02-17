@@ -59,4 +59,14 @@ public class UserDAL extends ConnectDatabase {
             e.printStackTrace();
         }
     }
+    
+    public void update(User u) {
+        try {
+            connect();
+            String query = " UPDATE users SET userName='" + u.getName()+ "', userEmail='"+u.getEmail()+"', userPassword = '"+u.getPassword()+"', userFullName = '"+u.getFullName()+"', isAdmin = "+u.getIsAdmin()+" WHERE userID=" + u.getId()+ "";
+            executeUpdate(query);
+            disconnect();
+        } catch (SQLException e) {
+        }
+    }
 }
