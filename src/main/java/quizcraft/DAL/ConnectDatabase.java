@@ -47,7 +47,7 @@ public class ConnectDatabase {
         try {
 
             Class.forName(driver);
-            conn = DriverManager.getConnection(url + dbName + "?sslMode=DISABLED", userName, password);
+            conn = DriverManager.getConnection(url + dbName + "?allowPublicKeyRetrieval=true&sslMode=DISABLED", userName, password);
         } catch (ClassNotFoundException e) {
             System.out.println("Lỗi kết nối thất bại");
             throw new SQLException("Driver not found");
