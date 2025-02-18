@@ -6,17 +6,26 @@ package quizcraft.UI;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Vector;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -28,6 +37,13 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableModel;
+import javax.swing.JFileChooser;
+import javax.swing.JList;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import quizcraft.BLL.UserBLL;
 import quizcraft.DAL.User;
 
@@ -64,7 +80,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         JPanel center = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         //Input + btn search
-        input = new InputTypeText("Tên người dùng, mã tài khoản", width / 3 + 30, 35, Color.WHITE, values.color_thistle, Color.BLACK);
+        input = new InputTypeText("Họ Tên, mã tài khoản", width / 3 + 30, 35, Color.WHITE, values.color_thistle, Color.BLACK);
         btn_Search = new CircleButton(37, "/images/search.png");
         center.add(input);
         center.add(new JLabel("  "));
@@ -76,6 +92,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         btn_Import = new JButton("Import");
         btn_Import.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
         btn_Import.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn_Import.addMouseListener(this);
         east.add(btn_Import);
         east.setBackground(values.color_light_snow);
         east.setOpaque(true);
@@ -209,8 +226,167 @@ public class UsersGUI extends JPanel implements MouseListener {
             }
 
             addDataInTable(list);
+        } else if (source == btn_Import) {
+            showDialogImport();
         }
     }
+
+    private void showDialogImport() {
+        // Panel chứa nội dung
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(new Color(230, 230, 230)); // Màu xám nhạt
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+
+        // Nội dung văn bản
+        JLabel label1 = new JLabel("Chọn file excel theo định dạng sau: <name>.xlsx");
+        JLabel label2 = new JLabel("Chọn file excel theo định dạng dữ liệu như sau:");
+
+        label1.setFont(new Font("Arial", Font.PLAIN, 14));
+        label2.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        // Load hình ảnh
+        ImageIcon imageIcon = new ImageIcon("C:\\Users\\hp\\Pictures\\Screenshots\\Screenshot 2025-02-18 182810.png"); // Đường dẫn ảnh
+        JLabel imageLabel = new JLabel(imageIcon);
+
+        // Căn chỉnh văn bản và hình ảnh
+        label1.setAlignmentX(Component.LEFT_ALIGNMENT);
+        label2.setAlignmentX(Component.LEFT_ALIGNMENT);
+        imageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Thêm vào panel
+        panel.add(label1);
+        panel.add(Box.createVerticalStrut(8)); // Khoảng cách nhỏ
+        panel.add(label2);
+        panel.add(Box.createVerticalStrut(10)); // Khoảng cách giữa text và ảnh
+        panel.add(imageLabel);
+
+        // Hiển thị hộp thoại YES/NO
+        int result = JOptionPane.showConfirmDialog(
+                null,
+                panel,
+                "Lưu ý",
+                JOptionPane.YES_OPTION,
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+        // Xử lý kết quả
+        if (result == JOptionPane.YES_OPTION) {
+            JFileChooser fileChooser = new JFileChooser();
+            int r = fileChooser.showOpenDialog(null);
+
+            if (r == JFileChooser.APPROVE_OPTION) {
+                File selectedFile = fileChooser.getSelectedFile();
+                String nameFileSelected = selectedFile.getName();
+                if (!nameFileSelected.endsWith(".xlsx")) {
+                    CustomerAlert c = new CustomerAlert("Vui lòng chọn tệp có định dạng .xlsx", 2);
+                    return;
+                }
+                if (!selectedFile.exists()) {
+                    CustomerAlert c = new CustomerAlert("không tìm thấy tập tin đã chọn", 2);
+                    return;
+                }
+                ArrayList<User> list = importExcel(selectedFile);
+                ArrayList<String> emailDuplicate = new ArrayList<>();
+                Iterator<User> iterator = list.iterator();
+                UserBLL uBLL = new UserBLL();
+                        
+                while (iterator.hasNext()) {
+                    User u = iterator.next();
+                    if(uBLL.search(u.getEmail()) != null){
+                        emailDuplicate.add(u.getEmail());
+                        iterator.remove();
+                    }
+                }
+                for(User u : list){
+                    uBLL.add(u);
+                }
+                addDataInTable(uBLL.getList());
+                showDuplicateEmailsDialog(emailDuplicate);
+                CustomerAlert c = new CustomerAlert("Import thành công", 1);
+            }
+        }
+    }
+
+    public ArrayList<User> importExcel(File f) {
+        ArrayList<User> userList = new ArrayList<>();
+
+        try (FileInputStream fis = new FileInputStream(f); Workbook workbook = new XSSFWorkbook(fis)) {
+
+            Sheet sheet = workbook.getSheetAt(0); // Lấy sheet đầu tiên
+            int rowCount = sheet.getPhysicalNumberOfRows();
+
+            for (int i = 1; i < rowCount; i++) { // Bỏ qua dòng tiêu đề
+                Row row = sheet.getRow(i);
+                if (row == null) {
+                    continue;
+                }
+
+                String fullName = getCellValue(row.getCell(0));
+                String name = getCellValue(row.getCell(1));
+                String email = getCellValue(row.getCell(2));
+                String password = getCellValue(row.getCell(3));
+
+                userList.add(new User(1, name, fullName,  email, password, 0));
+            }
+
+        } catch (IOException e) {
+        }
+        return userList;
+    }
+
+    private String getCellValue(Cell cell) {
+        if (cell == null) {
+            return "";
+        }
+        return switch (cell.getCellType()) {
+            case STRING ->
+                cell.getStringCellValue();
+            case NUMERIC ->
+                String.valueOf((int) cell.getNumericCellValue());
+            case BOOLEAN ->
+                String.valueOf(cell.getBooleanCellValue());
+            default ->
+                "";
+        };
+    }
+    
+    public static void showDuplicateEmailsDialog(ArrayList<String> duplicateEmails) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(new Color(230, 230, 230)); // Màu xám nhạt
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+
+        // Nội dung văn bản
+        JLabel label1 = new JLabel("Dưới đây là email của các tài khoản bị import thất bại do email đã tồn tại");
+        label1.setFont(new Font("Arial", Font.PLAIN, 14));
+        
+        JList<String> emailList = new JList<>(duplicateEmails.toArray(new String[0]));
+        JScrollPane scrollPane = new JScrollPane(emailList);
+        emailList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        // Căn chỉnh văn bản và hình ảnh
+        label1.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Thêm vào panel
+        panel.add(label1);
+        panel.add(Box.createVerticalStrut(10)); // Khoảng cách nhỏ
+        panel.add(scrollPane);
+
+        // Hiển thị hộp thoại YES/NO
+        int result = JOptionPane.showConfirmDialog(
+                null,
+                panel,
+                "Lưu ý",
+                JOptionPane.YES_OPTION,
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+        // Xử lý kết quả
+        if (result == JOptionPane.YES_OPTION) {
+            
+        }
+    }
+    
 
     @Override
     public void mousePressed(MouseEvent e) {

@@ -24,6 +24,8 @@ public class UserBLL {
     }
 
     public ArrayList<User> getList() {
+        UserDAL n = new UserDAL();
+        listUser = n.readUsers();
         return listUser;
     }
     
