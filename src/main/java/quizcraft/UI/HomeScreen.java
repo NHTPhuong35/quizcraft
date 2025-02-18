@@ -7,14 +7,19 @@ package quizcraft.UI;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Toolkit;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
 import quizcraft.DAL.User;
 import static quizcraft.UI.CenterHome.center;
 import static quizcraft.UI.CenterHome.setCenterContent;
@@ -32,17 +37,20 @@ public class HomeScreen extends JFrame implements MouseListener {
     private JButton btn_minimum;
     private WestMenu westMenu;
     private CenterHome centerHome;
+    private JButton btn_logOut;
 
     public HomeScreen(User u) {
         inforAccount = new User(u);
         Toolkit toolkit = Toolkit.getDefaultToolkit();
         width = toolkit.getScreenSize().width;
         height = toolkit.getScreenSize().height - 50;
+        
         //Nen xam trong suot
         //Thanh btn exit, minimum
 
         //Left menu
         westMenu = new WestMenu(width / 6, height);
+        
 
         //Content
         centerHome = new CenterHome(width - (width / 6), height);
@@ -57,6 +65,21 @@ public class HomeScreen extends JFrame implements MouseListener {
         add(BorderLayout.WEST, westMenu);
         add(BorderLayout.CENTER, centerHome);
 
+        JPanel p = new JPanel();
+        p.setPreferredSize(new Dimension(10,60));
+        p.setBackground(Color.WHITE);
+        btn_logOut = new JButton("Đăng xuất");
+        btn_logOut.setIcon(values.resizeImage(getClass().getResource("/images/log-out.gif"), 25, 25));
+        btn_logOut.setPreferredSize(new Dimension(width / 6 - 20,40));
+        btn_logOut.setBackground(values.color_dark_gray);
+        btn_logOut.setFont(new Font("Inter", Font.PLAIN, 18));
+        btn_logOut.setBorder(new EmptyBorder(5, 5, 5, 5));
+        btn_logOut.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn_logOut.addMouseListener(this);
+        p.add(btn_logOut);
+        westMenu.add(BorderLayout.SOUTH, p);
+        
+        
         getContentPane().setBackground(values.color_light_snow);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(width, height);
@@ -89,6 +112,9 @@ public class HomeScreen extends JFrame implements MouseListener {
             System.exit(0);
         } else if (source == btn_minimum) {
             setExtendedState(JFrame.ICONIFIED);
+        } else if (source == btn_logOut){
+            dispose();
+            SwingUtilities.invokeLater(SignIn::new);
         }
     }
 
