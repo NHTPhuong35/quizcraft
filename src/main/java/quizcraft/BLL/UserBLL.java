@@ -24,6 +24,8 @@ public class UserBLL {
     }
 
     public ArrayList<User> getList() {
+        UserDAL n = new UserDAL();
+        listUser = n.readUsers();
         return listUser;
     }
     
@@ -37,5 +39,10 @@ public class UserBLL {
     public void add(User u){
         UserDAL n = new UserDAL();
         n.add(u);
+    }
+    
+    public void update(User u){
+        UserDAL n = new UserDAL();
+        n.update(u);
     }
 }

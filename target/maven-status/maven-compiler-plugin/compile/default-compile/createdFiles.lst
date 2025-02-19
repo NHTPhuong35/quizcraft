@@ -1,12 +1,22 @@
 quizcraft\DAL\ConnectDatabase.class
 quizcraft\UI\CustomInput.class
 quizcraft\UI\InputTypeText$1.class
+<<<<<<< HEAD
 quizcraft\DAL\TestDAL.class
 quizcraft\UI\CenterHome.class
 quizcraft\DAL\Test.class
 quizcraft\UI\Main.class
 quizcraft\UI\InputTypeText.class
 quizcraft\DAL\ExamDAL.class
+=======
+quizcraft\UI\CenterHome$6.class
+quizcraft\UI\CenterHome.class
+quizcraft\DAL\Test.class
+quizcraft\UI\Main.class
+quizcraft\UI\UsersGUI$2.class
+quizcraft\UI\InputTypeText.class
+quizcraft\UI\CenterHome$5.class
+>>>>>>> be49cd10beb7de707cf3ccacaca16a1b47be1019
 quizcraft\UI\InputTypePassword$1.class
 quizcraft\UI\CenterHome$2.class
 quizcraft\UI\SignIn$1.class
