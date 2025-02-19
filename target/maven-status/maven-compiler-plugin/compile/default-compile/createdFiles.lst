@@ -3,10 +3,10 @@ quizcraft\UI\CustomInput.class
 quizcraft\UI\InputTypeText$1.class
 quizcraft\UI\CenterHome$6.class
 quizcraft\UI\CenterHome.class
-quizcraft\DAL\Test.class
 quizcraft\UI\Main.class
 quizcraft\UI\UsersGUI$2.class
 quizcraft\UI\InputTypeText.class
+quizcraft\UI\ResultGUI$1.class
 quizcraft\UI\CenterHome$5.class
 quizcraft\UI\InputTypePassword$1.class
 quizcraft\UI\CenterHome$2.class
@@ -17,6 +17,7 @@ quizcraft\UI\values.class
 quizcraft\UI\InputTypePassword.class
 quizcraft\UI\CenterHome$4.class
 quizcraft\UI\UsersGUI.class
+quizcraft\UI\ResultGUI.class
 quizcraft\UI\CenterHome$1.class
 quizcraft\BLL\UserBLL.class
 quizcraft\DAL\UserDAL.class
@@ -28,5 +29,6 @@ quizcraft\UI\CircleButton.class
 quizcraft\UI\WestMenu.class
 quizcraft\UI\InputTypePassword$2.class
 quizcraft\UI\CustomerAlert.class
+quizcraft\DAL\TestDTO.class
 quizcraft\UI\SignIn.class
 quizcraft\UI\UsersGUI$1.class

@@ -12,7 +12,7 @@ import javax.swing.border.EmptyBorder;
 public class WestMenu extends JPanel {
     private int width;
     private int height;
-    private String[] listChucNang = {"Đề thi", "Câu hỏi", "Kết quả", "Người dùng", "Thống kê"};
+    private String[] listChucNang = {"Đề thi","Topic", "Câu hỏi", "Kết quả", "Người dùng", "Thống kê"};
     private Font F_title = new Font("Inter", Font.PLAIN, 15);
     private JPanel JP_rectangle;
     private int rectangleY = 5; // Vị trí ban đầu của JP_rectangle
@@ -24,6 +24,10 @@ public class WestMenu extends JPanel {
         width = w;
         height = h;
         JL_chucnangs = new JLabel[listChucNang.length]; // Khởi tạo mảng JLabel
+        if(HomeScreen.inforAccount.getIsAdmin()==1)
+            listChucNang = new String[]{"Đề thi","Topic", "Câu hỏi", "Kết quả", "Người dùng", "Thống kê"};
+        else
+            listChucNang = new String[]{"Đề thi", "Kết quả"};
         init();
     }
 
@@ -42,27 +46,30 @@ public class WestMenu extends JPanel {
         JPanel JP_center = new JPanel(new FlowLayout(FlowLayout.CENTER,0,0));
         JP_center.setBackground(Color.WHITE);
         JP_center.setOpaque(true);
-
+        
         for (int i = 0; i < listChucNang.length; i++) {
             
             JL_chucnangs[i] = new JLabel(listChucNang[i]);
             JL_chucnangs[i].setPreferredSize(new Dimension(width - 30, 50));
             
             String name_icon = "";
-            switch (i){
-                case 0:
+            switch (listChucNang[i]){
+                case "Đề thi":
                     name_icon +="exam.png";
                     break;
-                case 1:
+                 case "Topic":
+                    name_icon +="topic.png";
+                    break;
+                case "Câu hỏi":
                     name_icon +="question.png";
                     break;
-                case 2:
+                case "Kết quả":
                     name_icon +="result.png";
                     break;
-                case 3:
+                case "Người dùng":
                     name_icon +="user.png";
                     break;
-                case 4:
+                case "Thống kê":
                     name_icon +="analytics.png";
                     break;
             }
@@ -149,7 +156,7 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new JPanel());
                 break;
             case "Kết quả":
-                CenterHome.setCenterContent(new JPanel());
+                CenterHome.setCenterContent(new ResultGUI(w,h));
                 break;
             case "Thống kê":
                 CenterHome.setCenterContent(new JPanel());
