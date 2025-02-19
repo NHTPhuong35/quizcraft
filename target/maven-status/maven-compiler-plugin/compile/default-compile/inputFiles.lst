@@ -1,3 +1,25 @@
+<<<<<<< HEAD
+C:\Java\quizcraft\src\main\java\quizcraft\BLL\UserBLL.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\ConnectDatabase.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\Exam.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\ExamDAL.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\Test.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\TestDAL.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\User.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\UserDAL.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\CenterHome.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\CircleButton.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\CustomerAlert.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\CustomInput.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\HomeScreen.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\InputTypePassword.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\InputTypeText.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\Main.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\SignIn.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\UsersGUI.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\values.java
+C:\Java\quizcraft\src\main\java\quizcraft\UI\WestMenu.java
+=======
 C:\Study\quizcraft\src\main\java\quizcraft\UI\CustomInput.java
 C:\Study\quizcraft\src\main\java\quizcraft\DAL\Exam.java
 C:\Study\quizcraft\src\main\java\quizcraft\UI\UsersGUI.java
@@ -16,3 +38,4 @@ C:\Study\quizcraft\src\main\java\quizcraft\UI\CustomerAlert.java
 C:\Study\quizcraft\src\main\java\quizcraft\DAL\User.java
 C:\Study\quizcraft\src\main\java\quizcraft\DAL\UserDAL.java
 C:\Study\quizcraft\src\main\java\quizcraft\UI\HomeScreen.java
+>>>>>>> be49cd10beb7de707cf3ccacaca16a1b47be1019
