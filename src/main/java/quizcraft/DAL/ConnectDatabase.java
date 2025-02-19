@@ -40,7 +40,7 @@ public class ConnectDatabase {
         dbName = "tracnghiem";
         driver = "com.mysql.cj.jdbc.Driver";
         userName = "root";
-        password = "";
+        password = "quynh04";
     }
 
     public void connect() throws SQLException {

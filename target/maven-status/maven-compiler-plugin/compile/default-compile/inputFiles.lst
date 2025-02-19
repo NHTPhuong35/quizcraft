@@ -1,5 +1,9 @@
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\UserBLL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\ConnectDatabase.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\Exam.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\ExamDAL.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\Test.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\TestDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\User.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\UserDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\UI\CenterHome.java
