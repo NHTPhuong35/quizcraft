@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package quizcraft.UI;
+
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -10,9 +11,10 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class WestMenu extends JPanel {
+
     private int width;
     private int height;
-    private String[] listChucNang = {"Đề thi", "Câu hỏi", "Kết quả", "Người dùng", "Thống kê"};
+    private String[] listChucNang;
     private Font F_title = new Font("Inter", Font.PLAIN, 15);
     private JPanel JP_rectangle;
     private int rectangleY = 5; // Vị trí ban đầu của JP_rectangle
@@ -23,6 +25,12 @@ public class WestMenu extends JPanel {
     public WestMenu(int w, int h) {
         width = w;
         height = h;
+        
+        if (HomeScreen.inforAccount.getIsAdmin() == 1) {
+            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Kết quả", "Người dùng", "Thống kê"};
+        } else {
+            listChucNang = new String[]{"Đề thi", "Kết quả"};
+        }
         JL_chucnangs = new JLabel[listChucNang.length]; // Khởi tạo mảng JLabel
         init();
     }
@@ -39,43 +47,46 @@ public class WestMenu extends JPanel {
 
         JLayeredPane Layer_chucnang = new JLayeredPane();
 
-        JPanel JP_center = new JPanel(new FlowLayout(FlowLayout.CENTER,0,0));
+        JPanel JP_center = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         JP_center.setBackground(Color.WHITE);
         JP_center.setOpaque(true);
 
         for (int i = 0; i < listChucNang.length; i++) {
-            
+
             JL_chucnangs[i] = new JLabel(listChucNang[i]);
             JL_chucnangs[i].setPreferredSize(new Dimension(width - 30, 50));
-            
+
             String name_icon = "";
-            switch (i){
-                case 0:
-                    name_icon +="exam.png";
+            switch (listChucNang[i]) {
+                case "Đề thi":
+                    name_icon += "exam.png";
                     break;
-                case 1:
-                    name_icon +="question.png";
+                case "Chủ đề":
+                    name_icon += "topic.png";
                     break;
-                case 2:
-                    name_icon +="result.png";
+                case "Câu hỏi":
+                    name_icon += "question.png";
                     break;
-                case 3:
-                    name_icon +="user.png";
+                case "Kết quả":
+                    name_icon += "result.png";
                     break;
-                case 4:
-                    name_icon +="analytics.png";
+                case "Người dùng":
+                    name_icon += "user.png";
+                    break;
+                case "Thống kê":
+                    name_icon += "analytics.png";
                     break;
             }
-            ImageIcon icon = values.resizeImage(getClass().getResource("/images/"+name_icon), 25, 25);
+            ImageIcon icon = values.resizeImage(getClass().getResource("/images/" + name_icon), 25, 25);
             JL_chucnangs[i].setIcon(icon);
             JL_chucnangs[i].setFont(F_title);
             JL_chucnangs[i].setForeground(colorDefault);
             JL_chucnangs[i].setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            if (i==0){
+            if (i == 0) {
                 JL_chucnangs[i].setFont(new Font("Inter", Font.BOLD, 16));
                 JL_chucnangs[i].setForeground(colorSelected);
             }
-            
+
             // Thêm sự kiện click cho từng chức năng
             final int index = i;
             JL_chucnangs[i].addMouseListener(new MouseAdapter() {
@@ -109,10 +120,14 @@ public class WestMenu extends JPanel {
         timer.addActionListener(e -> {
             if (rectangleY < targetY) {
                 rectangleY += 5; // Dịch chuyển xuống
-                if (rectangleY > targetY) rectangleY = targetY; 
+                if (rectangleY > targetY) {
+                    rectangleY = targetY;
+                }
             } else if (rectangleY > targetY) {
                 rectangleY -= 5; // Dịch chuyển lên
-                if (rectangleY < targetY) rectangleY = targetY;
+                if (rectangleY < targetY) {
+                    rectangleY = targetY;
+                }
             } else {
                 timer.stop(); // Dừng khi đạt vị trí mong muốn
             }
@@ -134,13 +149,13 @@ public class WestMenu extends JPanel {
             }
         }
     }
-    
-    private void handleItemSelected(String selected){
+
+    private void handleItemSelected(String selected) {
         int w = CenterHome.center.getWidth();
-        int h= CenterHome.center.getHeight();
-        switch (selected){
+        int h = CenterHome.center.getHeight();
+        switch (selected) {
             case "Người dùng":
-                CenterHome.setCenterContent(new UsersGUI(w,h));
+                CenterHome.setCenterContent(new UsersGUI(w, h));
                 break;
             case "Đề thi":
                 CenterHome.setCenterContent(new JPanel());
@@ -149,12 +164,14 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new JPanel());
                 break;
             case "Kết quả":
-                CenterHome.setCenterContent(new JPanel());
+                CenterHome.setCenterContent(new ResultGUI(w, h));
                 break;
             case "Thống kê":
                 CenterHome.setCenterContent(new JPanel());
                 break;
-                
+            case "Chủ đề":
+                CenterHome.setCenterContent(new TopicGUI(w, h));
+                break;
         }
     }
 }

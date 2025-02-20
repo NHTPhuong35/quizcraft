@@ -5,7 +5,6 @@
 package quizcraft.BLL;
 
 import java.util.ArrayList;
-import quizcraft.DAL.User;
 import quizcraft.DAL.UserDAL;
 
 /**

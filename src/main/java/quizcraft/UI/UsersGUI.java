@@ -45,7 +45,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import quizcraft.BLL.UserBLL;
-import quizcraft.DAL.User;
+import quizcraft.BLL.User;
 
 /**
  *
@@ -57,7 +57,7 @@ public class UsersGUI extends JPanel implements MouseListener {
     private int height;
     public DefaultTableModel tableModel;
     public JTable table;
-    private Font F_headerTable = new Font("Inter", Font.BOLD, 17);
+    private Font F_headerTable = new Font("Inter", Font.BOLD, 16);
     private Font F_dataTable = new Font("Inter", Font.PLAIN, 15);
     private InputTypeText input;
     private CircleButton btn_Search;
@@ -302,8 +302,9 @@ public class UsersGUI extends JPanel implements MouseListener {
                     uBLL.add(u);
                 }
                 addDataInTable(uBLL.getList());
-                showDuplicateEmailsDialog(emailDuplicate);
                 CustomerAlert c = new CustomerAlert("Import thành công", 1);
+                if (!emailDuplicate.isEmpty()) showDuplicateEmailsDialog(emailDuplicate);
+                
             }
         }
     }

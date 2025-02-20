@@ -4,6 +4,8 @@
  */
 package quizcraft.DAL;
 
+import quizcraft.BLL.Exam;
+
 public class ExamDAL extends ConnectDatabase{
     
     public ExamDAL() {
