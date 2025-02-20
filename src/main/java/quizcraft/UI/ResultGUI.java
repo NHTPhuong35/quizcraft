@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.ArrayList;
+import java.util.Hashtable;
 import java.util.Vector;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -27,8 +28,11 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableModel;
 import quizcraft.BLL.UserBLL;
-import quizcraft.DAL.TestDTO;
-import quizcraft.DAL.User;
+import quizcraft.BLL.Result;
+import quizcraft.DAL.ResultDAL;
+import quizcraft.BLL.Test;
+import quizcraft.DAL.TestDAL;
+import quizcraft.BLL.User;
 
 /**
  *
@@ -41,10 +45,11 @@ public class ResultGUI  extends JPanel implements MouseListener{
     public JTable table;
     private Font F_headerTable = new Font("Inter", Font.BOLD, 16);
     private Font F_dataTable = new Font("Inter", Font.PLAIN, 15);
-
+    Hashtable<Integer, Result> hashTable;
     public ResultGUI(int w, int h) {
         width = w;
         height = h;
+        hashTable = new Hashtable<>();
         init();
     }
     
@@ -74,7 +79,8 @@ public class ResultGUI  extends JPanel implements MouseListener{
 
 //        UserBLL userBLL = new UserBLL();
 //        ArrayList<User> list = userBLL.getList();
-        ArrayList<TestDTO> list = new ArrayList<>();
+        TestDAL tDAL = new TestDAL();
+        ArrayList<Test> list = tDAL.readListTest();
         addDataInTable(list);
         // css cho Header cua Table
         cssHeaderTable(table.getTableHeader());
@@ -90,16 +96,16 @@ public class ResultGUI  extends JPanel implements MouseListener{
         table.addMouseListener(this);
     }
     
-    public void addDataInTable(ArrayList<TestDTO> list) {
+    public void addDataInTable(ArrayList<Test> list) {
         Vector data;
         tableModel.setRowCount(0);
-        for (TestDTO n : list) {
+        for (Test n : list) {
             data = new Vector();
             data.add(n.getTestID());
             data.add(n.getTestTitle());
             data.add(n.getTestTime());
             data.add(n.getTestDate());
-            data.add(n.getNumEasy()+n.getNumMedium()+n.getNumDiff());
+            data.add(n.getNum_easy()+n.getNum_medium()+n.getNum_diff());
             data.add("Trống");
             tableModel.addRow(data);
         }
@@ -141,7 +147,7 @@ public class ResultGUI  extends JPanel implements MouseListener{
             if (index != -1) { // Kiểm tra trước khi lấy dữ liệu
                 TableModel model = table.getModel();
                 int testID = (int) model.getValueAt(index, 0);
-                JOptionPane.showMessageDialog(null, "Bạn còn 1 lượt thi lại, hoàn thành để xem đáp án đề này", testID+"", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(null, "Bạn còn 1 lượt thi lại, hoàn thành để xem đáp án đề này", "Xem đáp án - TestID: "+testID, JOptionPane.INFORMATION_MESSAGE);
 
             }
         }
@@ -162,5 +168,21 @@ public class ResultGUI  extends JPanel implements MouseListener{
     @Override
     public void mouseExited(MouseEvent e) {
         }
+    
+    public static void main(String []args){
+        ResultDAL rDAL = new ResultDAL();
+        ArrayList<Result> listResult = rDAL.readListResult();
+        for(Result r: listResult){
+            if(r.getUserID() == HomeScreen.inforAccount.getId()){}
+        }
+//        
+//        Hashtable<Integer, Integer> hashTable = new Hashtable<>();
+//        for (int n : nums) {
+//            int count = hashTable.get(n) == null ? 0 : hashTable.get(n);
+//            if (count == 2)
+//                return false;
+//            hashTable.put(n, count + 1);
+//        }
+    }
 
 }

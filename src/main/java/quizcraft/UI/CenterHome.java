@@ -25,7 +25,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import quizcraft.BLL.UserBLL;
-import quizcraft.DAL.User;
+import quizcraft.BLL.User;
 
 /**
  *

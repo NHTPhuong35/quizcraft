@@ -4,7 +4,13 @@
  */
 package quizcraft.DAL;
 
+import quizcraft.BLL.Test;
 import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class TestDAL extends ConnectDatabase{
     
@@ -14,6 +20,24 @@ public class TestDAL extends ConnectDatabase{
         }catch(Exception e){
             e.printStackTrace();
         }
+    }
+    
+    public ArrayList<Test> readListTest(){
+        String query = "SELECT * FROM test";
+        ResultSet rs = executeQuery(query);
+        ArrayList<Test> list = new ArrayList<>();
+
+        if (rs != null) {
+            try {
+                while (rs.next()) {
+                    Test s = new Test(rs.getInt("testID"),rs.getString("testCode"), rs.getString("testTitle"), rs.getInt("testTime"), rs.getInt("tpID"),rs.getInt("num_easy"),rs.getInt("num_medium"),rs.getInt("num_diff"), rs.getInt("testLimit"),Date.valueOf(rs.getString("testDate")), rs.getInt("testStatus"));
+                    list.add(s);
+                }
+            } catch (SQLException ex) {
+                Logger.getLogger(UserDAL.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        return list;
     }
     
     public void createTest(Test test){

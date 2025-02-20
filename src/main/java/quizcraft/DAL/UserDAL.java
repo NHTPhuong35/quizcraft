@@ -4,6 +4,7 @@
  */
 package quizcraft.DAL;
 
+import quizcraft.BLL.User;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -30,8 +31,6 @@ public class UserDAL extends ConnectDatabase {
         ArrayList<User> list = new ArrayList<>();
 
         if (rs != null) {
-            int i = 1;
-
             try {
                 while (rs.next()) {
                     User s = new User(rs.getInt("userID"),rs.getString("userName"), rs.getString("userFullName"), rs.getString("userEmail"), rs.getString("userPassword"), rs.getInt("isAdmin"));

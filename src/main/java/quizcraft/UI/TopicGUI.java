@@ -1,0 +1,298 @@
+package quizcraft.UI;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Frame;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import javax.swing.*;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
+import javax.swing.tree.DefaultTreeModel;
+import javax.swing.JTree;
+import quizcraft.BLL.Topic;
+import quizcraft.BLL.TopicBLL;
+
+public class TopicGUI extends JPanel {
+
+    private int width, height;
+    private JTree tree;
+    private TopicBLL tBLL;
+    private JPopupMenu popupMenu;
+    private DefaultMutableTreeNode selectedNode;
+    private JPanel rightPanel; // Bảng bên phải
+
+    public TopicGUI(int w, int h) {
+        this.width = w;
+        this.height = h;
+        init();
+    }
+
+    private void init() {
+        setPreferredSize(new Dimension(width, height));
+        setBackground(values.color_light_snow);
+        setOpaque(true);
+
+        // Khởi tạo JTree
+        tree = new JTree();
+        tree.setRootVisible(false);
+        tBLL = new TopicBLL();
+        createTreeTopic(0, null);
+        tree.setCellRenderer(new CustomTreeCellRenderer());
+        tree.putClientProperty("JTree.lineStyle", "None");
+        tree.setToggleClickCount(1);
+
+        initPopupMenu();
+
+        tree.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent evt) {
+                if (SwingUtilities.isLeftMouseButton(evt)) {
+                    handleLeftClick(evt);
+                } else if (evt.isPopupTrigger()) {
+                    handleRightClick(evt);
+                }
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent evt) {
+                if (evt.isPopupTrigger()) {
+                    handleRightClick(evt);
+                }
+            }
+
+            private void handleLeftClick(MouseEvent evt) {
+                int row = tree.getRowForLocation(evt.getX(), evt.getY());
+                if (row != -1) {
+                    tree.setSelectionRow(row);
+                    DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
+                    if (selectedNode != null) {
+                        Object userObject = selectedNode.getUserObject();
+                        if (userObject instanceof TreeNodeData) {
+                            TreeNodeData nodeData = (TreeNodeData) userObject;
+                            if (!nodeData.isFolder) updateRightPanel(nodeData); // Cập nhật nội dung bên phải
+                        }
+                    }
+                }
+            }
+
+            private void handleRightClick(MouseEvent evt) {
+                int row = tree.getRowForLocation(evt.getX(), evt.getY());
+                if (row != -1) {
+                    tree.setSelectionRow(row);
+                    selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
+                    TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
+                    if (data.isFolder) { // Nếu là thư mục, hiển thị menu chuột phải
+                        showPopup(evt);
+                    }
+                }
+            }
+        });
+
+        // Bọc JTree trong JScrollPane
+        JScrollPane treeScrollPane = new JScrollPane(tree);
+        treeScrollPane.setBorder(null);
+        treeScrollPane.setPreferredSize(new Dimension(width / 3, height));
+
+        // Tạo JPanel bên phải (hiển thị nội dung)
+        rightPanel = new JPanel();
+        rightPanel.setLayout(new BorderLayout());
+        JLabel defaultLabel = new JLabel("Chọn một tập tin để xem nội dung", SwingConstants.CENTER);
+        rightPanel.add(defaultLabel, BorderLayout.CENTER);
+
+        // Bọc JPanel trong JScrollPane
+        JScrollPane rightScrollPane = new JScrollPane(rightPanel);
+        rightScrollPane.setBorder(null);
+
+        // Tạo JSplitPane để chia layout
+        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treeScrollPane, rightScrollPane);
+        splitPane.setBackground(values.color_light_snow);
+        splitPane.setPreferredSize(new Dimension(width, height));
+        splitPane.setDividerLocation(250); // Đặt vị trí chia (JTree chiếm 250px)
+        splitPane.setResizeWeight(0.3); // JTree chiếm 30% giao diện
+
+        add(splitPane);
+    }
+
+    //Gắn hiển thị chi tiết câu hỏi ở hàm này
+    private void updateRightPanel(TreeNodeData nodeData) {
+        int w = rightPanel.getWidth();
+        int h = rightPanel.getHeight();
+        //Mã câu hỏi: nodeData.name
+        rightPanel.removeAll(); // Xóa nội dung cũ
+        JLabel fileLabel = new JLabel("Mã câu hỏi: " + nodeData.name, SwingConstants.CENTER);
+        rightPanel.add(fileLabel, BorderLayout.CENTER);
+        rightPanel.revalidate();
+        rightPanel.repaint();
+    }
+
+    private void createTreeTopic(int topicID, DefaultMutableTreeNode parent) {
+        ArrayList<Topic> listTopic_ParentNull = tBLL.getTopicsByParent(topicID);
+        if (listTopic_ParentNull.isEmpty()) {
+            return;
+        }
+
+        if (parent == null) {
+            DefaultMutableTreeNode invisibleRoot = new DefaultMutableTreeNode();
+            DefaultTreeModel model = new DefaultTreeModel(invisibleRoot);
+            for (Topic t : listTopic_ParentNull) {
+                DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), true));
+                createTreeTopic(t.getTpID(), folderNode);
+                invisibleRoot.add(folderNode);
+            }
+            tree.setModel(model);
+        } else {
+            for (Topic t : listTopic_ParentNull) {
+                DefaultMutableTreeNode fileNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), true));
+                parent.add(fileNode);
+            }
+        }
+    }
+
+    private void initPopupMenu() {
+        popupMenu = new JPopupMenu();
+
+        JMenuItem createFolderItem = new JMenuItem("Tạo chủ đề mới");
+        createFolderItem.addActionListener(e -> createNode("Thư mục"));
+
+        JMenuItem createFileItem = new JMenuItem("Tạo câu hỏi mới");
+        createFileItem.addActionListener(e -> createNode(createQuestion()+""));
+
+        popupMenu.add(createFolderItem);
+        popupMenu.add(createFileItem);
+    }
+
+    private void showPopup(MouseEvent evt) {
+        int row = tree.getRowForLocation(evt.getX(), evt.getY());
+        if (row != -1) {
+            tree.setSelectionRow(row);
+            selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
+
+            if (selectedNode != null) {
+                boolean hasFolderChild = false;
+                boolean hasFileChild = false;
+
+                for (int i = 0; i < selectedNode.getChildCount(); i++) {
+                    DefaultMutableTreeNode child = (DefaultMutableTreeNode) selectedNode.getChildAt(i);
+                    TreeNodeData data = (TreeNodeData) child.getUserObject();
+                    if (data.isFolder) {
+                        hasFolderChild = true;
+                    } else {
+                        hasFileChild = true;
+                    }
+                }
+
+                popupMenu.getComponent(0).setEnabled(!hasFileChild); // Không cho tạo thư mục nếu có tập tin
+                popupMenu.getComponent(1).setEnabled(!hasFolderChild); // Không cho tạo tập tin nếu có thư mục
+                popupMenu.show(tree, evt.getX(), evt.getY());
+            }
+        }
+    }
+
+    private void createNode(String type) {
+        if (selectedNode == null) {
+            return;
+        }
+        boolean isFolder = type.equals("Thư mục");
+        String nodeName = isFolder ? "New Folder" : "Mã câu hỏi";
+        if (isFolder) {
+            nodeName = showInputDialog(type);
+        }
+
+        DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(nodeName, isFolder));
+
+        selectedNode.add(newNode);
+        ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
+    }
+
+    private String showInputDialog(String type) {
+        JDialog dialog = new JDialog((Frame) null, "Nhập tên " + type, true);
+        dialog.setLayout(new BorderLayout());
+
+        JTextField textField = new JTextField(20);
+        JButton confirmButton = new JButton("OK");
+        JButton cancelButton = new JButton("Hủy");
+
+        JPanel inputPanel = new JPanel();
+        inputPanel.add(new JLabel("Tên " + type + ":"));
+        inputPanel.add(textField);
+
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.add(confirmButton);
+        buttonPanel.add(cancelButton);
+
+        confirmButton.addActionListener(e -> {
+            dialog.dispose();
+        });
+
+        cancelButton.addActionListener(e -> {
+            textField.setText("");
+            dialog.dispose();
+        });
+
+        dialog.add(inputPanel, BorderLayout.CENTER);
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+        dialog.pack();
+        dialog.setLocationRelativeTo(null);
+        dialog.setVisible(true);
+
+        return textField.getText();
+    }
+    
+    private int createQuestion(){
+        CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
+        
+        return 0;// trả về mã câu hỏi
+    }
+
+    class CustomTreeCellRenderer extends DefaultTreeCellRenderer {
+
+        private final Icon folderIcon;
+        private final Icon fileIcon;
+
+        public CustomTreeCellRenderer() {
+            folderIcon = values.resizeImage(getClass().getResource("/images/folder.png"), 25, 25);
+            fileIcon = values.resizeImage(getClass().getResource("/images/file.png"), 25, 25);
+        }
+
+        @Override
+        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
+                boolean leaf, int row, boolean hasFocus) {
+            Component component = super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
+            setOpaque(false);
+            setBackgroundNonSelectionColor(null);
+            setBackgroundSelectionColor(null);
+            setForeground(values.color_chinese_violet);
+
+            DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
+            Object userObject = node.getUserObject();
+
+            if (userObject instanceof TreeNodeData) {
+                TreeNodeData nodeData = (TreeNodeData) userObject;
+                setText(nodeData.name);
+                setIcon(nodeData.isFolder ? folderIcon : fileIcon);
+            }
+            return component;
+        }
+    }
+
+    // Lớp lưu trữ dữ liệu node
+    class TreeNodeData {
+
+        public String name;
+        public boolean isFolder;
+
+        public TreeNodeData(String name, boolean isFolder) {
+            this.name = name;
+            this.isFolder = isFolder;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+}

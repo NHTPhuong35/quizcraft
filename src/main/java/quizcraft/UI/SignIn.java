@@ -13,7 +13,7 @@ import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import javax.swing.border.EmptyBorder;
 import quizcraft.BLL.UserBLL;
-import quizcraft.DAL.User;
+import quizcraft.BLL.User;
 
 public class SignIn extends JFrame {
 
