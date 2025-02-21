@@ -12,17 +12,17 @@ import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class ResultDAL extends ConnectDatabase{
-    
-     public ResultDAL() {
-        try{
+public class ResultDAL extends ConnectDatabase {
+
+    public ResultDAL() {
+        try {
             connect();
-        }catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
-     
-    public ArrayList<Result> readListResult(){
+
+    public ArrayList<Result> readListResult() {
         String query = "SELECT * FROM result";
         ResultSet rs = executeQuery(query);
         ArrayList<Result> list = new ArrayList<>();
@@ -30,7 +30,15 @@ public class ResultDAL extends ConnectDatabase{
         if (rs != null) {
             try {
                 while (rs.next()) {
-                    Result s = new Result(rs.getInt("rs_num"),rs.getInt("userID"), rs.getString("exCode"), rs.getString("rs_anwsers"), rs.getInt("rs_mark"),Date.valueOf(rs.getString("rs_Date")));
+
+                    Result s = new Result(
+                            rs.getInt("rs_num"),
+                            rs.getInt("userID"),
+                            rs.getString("exCode"),
+                            rs.getString("rs_anwsers"),
+                            rs.getInt("rs_mark"),
+                            new Date(rs.getTimestamp("rs_Date").getTime()) // Chuyển timestamp thành Date
+                    );
                     list.add(s);
                 }
             } catch (SQLException ex) {
@@ -39,25 +47,25 @@ public class ResultDAL extends ConnectDatabase{
         }
         return list;
     }
-    
+
     public void createResult(Result result) {
-        try{
+        try {
             connect();
             String sql = "INSERT INTO result(rs_num, userID, exCode, rs_anwsers, rs_mark, rs_date) VALUES ('"
-             + result.getRs_num() + "', '"  
-             + result.getUserID() + "', '"  
-             + result.getExCode() + "', '"    
-             + result.getRs_anwsers() + "')"
-             + result.getRs_mark() + "')"
-             + result.getRs_date() + "')";
+                    + result.getRs_num() + "', '"
+                    + result.getUserID() + "', '"
+                    + result.getExCode() + "', '"
+                    + result.getRs_anwsers() + "')"
+                    + result.getRs_mark() + "')"
+                    + result.getRs_date() + "')";
             executeUpdate(sql);
             disconnect();
-        }catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    
-     public static void main(String []args) {
-       
+
+    public static void main(String[] args) {
+
     }
 }
