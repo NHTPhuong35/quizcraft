@@ -4,6 +4,7 @@
  */
 package quizcraft.UI;
 
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -22,7 +23,7 @@ import javax.swing.SwingConstants;
 public class CircleButton extends JButton {
     //path_icon: "/images/right-arrow.png"
 
-    public CircleButton(int w, String path_icon, String text) {
+    public CircleButton(int w, String path_icon, String text, Color background) {
         setContentAreaFilled(false);
         setFocusPainted(false);
         setBorderPainted(false);
@@ -34,7 +35,7 @@ public class CircleButton extends JButton {
             setIcon(icon);
         }
         setText(text);
-        setBackground(values.color_chinese_violet);
+        setBackground(background);
         setHorizontalAlignment(SwingConstants.CENTER);
         setVerticalAlignment(SwingConstants.CENTER);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
