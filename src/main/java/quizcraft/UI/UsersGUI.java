@@ -11,6 +11,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.File;
@@ -78,7 +80,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         //JPanel north
         JPanel wrapper = new JPanel(new BorderLayout(0, 0));
         JPanel center = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        JPanel east = new JPanel(new GridBagLayout());
         //Input + btn search
         input = new InputTypeText("Họ Tên, mã tài khoản", width / 3 + 30, 35, Color.WHITE, values.color_thistle, Color.BLACK);
         btn_Search = new CircleButton(37, "/images/search.png","", values.color_chinese_violet);
@@ -89,11 +91,21 @@ public class UsersGUI extends JPanel implements MouseListener {
         center.setOpaque(true);
 
         //btn import
+        
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0; // Cột 0
+        gbc.gridy = 0; // Hàng 0
+        gbc.weightx = 1.0; // Trọng số ngang
+        gbc.weighty = 1.0; // Trọng số dọc
+        gbc.anchor = GridBagConstraints.CENTER; // Căn giữa
+        gbc.fill = GridBagConstraints.NONE; // Không kéo giãn button
+
+        
         btn_Import = new JButton("Import");
         btn_Import.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
         btn_Import.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn_Import.addMouseListener(this);
-        east.add(btn_Import);
+        east.add(btn_Import, gbc);
         east.setBackground(values.color_light_snow);
         east.setOpaque(true);
 

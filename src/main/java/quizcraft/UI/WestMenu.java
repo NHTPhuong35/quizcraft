@@ -27,9 +27,9 @@ public class WestMenu extends JPanel {
         height = h;
         
         if (HomeScreen.inforAccount.getIsAdmin() == 1) {
-            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Kết quả", "Người dùng", "Thống kê"};
+            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Lịch sử", "Người dùng", "Thống kê"};
         } else {
-            listChucNang = new String[]{"Đề thi", "Kết quả"};
+            listChucNang = new String[]{"Đề thi", "Lịch sử"};
         }
         JL_chucnangs = new JLabel[listChucNang.length]; // Khởi tạo mảng JLabel
         init();
@@ -67,7 +67,7 @@ public class WestMenu extends JPanel {
                 case "Câu hỏi":
                     name_icon += "question.png";
                     break;
-                case "Kết quả":
+                case "Lịch sử":
                     name_icon += "result.png";
                     break;
                 case "Người dùng":
@@ -163,7 +163,7 @@ public class WestMenu extends JPanel {
             case "Câu hỏi":
                 CenterHome.setCenterContent(new JPanel());
                 break;
-            case "Kết quả":
+            case "Lịch sử":
                 CenterHome.setCenterContent(new ResultGUI(w, h));
                 break;
             case "Thống kê":
