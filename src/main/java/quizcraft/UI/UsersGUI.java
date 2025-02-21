@@ -81,7 +81,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         //Input + btn search
         input = new InputTypeText("Họ Tên, mã tài khoản", width / 3 + 30, 35, Color.WHITE, values.color_thistle, Color.BLACK);
-        btn_Search = new CircleButton(37, "/images/search.png");
+        btn_Search = new CircleButton(37, "/images/search.png","");
         center.add(input);
         center.add(new JLabel("  "));
         center.add(btn_Search);
