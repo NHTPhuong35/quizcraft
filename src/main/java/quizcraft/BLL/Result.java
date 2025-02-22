@@ -2,9 +2,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package quizcraft.DAL;
+package quizcraft.BLL;
 
-import java.sql.Date;
+import java.util.Date;
 
 public class Result {
     private int rs_num, userID, rs_mark;
@@ -19,6 +19,15 @@ public class Result {
         this.rs_mark = rs_mark;
         this.rs_date = rs_date;
     }
+    
+    public String getTestCode(){
+        return exCode.substring(0, exCode.length()-1);
+    }
+    
+    public String getExOrder(){
+        return exCode.substring(exCode.length()-1);
+    }
+
 
     public int getRs_num() {
         return rs_num;

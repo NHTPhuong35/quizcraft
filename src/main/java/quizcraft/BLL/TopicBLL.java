@@ -1,0 +1,58 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package quizcraft.BLL;
+
+import java.util.ArrayList;
+import quizcraft.DAL.TopicDAL;
+import quizcraft.DAL.UserDAL;
+import java.util.HashMap;
+
+/**
+ *
+ * @author hp
+ */
+
+
+
+public class TopicBLL {
+    private ArrayList<Topic> listTopic;
+    private HashMap<Integer, ArrayList<Topic>> topicByParent;
+
+    public TopicBLL() {
+        listTopic = new ArrayList<>();
+        topicByParent = new HashMap<>();
+        init();
+    }
+
+    private void init() {
+        TopicDAL n = new TopicDAL();
+        listTopic = n.readListTopic();
+        buildTopicByParent();
+    }
+
+    private void buildTopicByParent() {
+        topicByParent.clear();
+        for (Topic topic : listTopic) {
+            int parentId = topic.getTpParent();
+            topicByParent.computeIfAbsent(parentId, k -> new ArrayList<>()).add(topic);
+        }
+    }
+
+    public ArrayList<Topic> getList() {
+        TopicDAL n = new TopicDAL();
+        listTopic = n.readListTopic();
+        buildTopicByParent();
+        return listTopic;
+    }
+
+    public HashMap<Integer, ArrayList<Topic>> getTopicByParent() {
+        return topicByParent;
+    }
+
+    public ArrayList<Topic> getTopicsByParent(int parentId) {
+        return topicByParent.getOrDefault(parentId, new ArrayList<>());
+    }
+}
+

@@ -13,7 +13,7 @@ import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import javax.swing.border.EmptyBorder;
 import quizcraft.BLL.UserBLL;
-import quizcraft.DAL.User;
+import quizcraft.BLL.User;
 
 public class SignIn extends JFrame {
 
@@ -148,7 +148,7 @@ public class SignIn extends JFrame {
             JLabel distance = new JLabel("");
             distance.setPreferredSize(new Dimension(width, 10));
             // Nút "Đăng nhập"
-            btn_sign_in = new CircleButton(55, "/images/right-arrow.png");
+            btn_sign_in = new CircleButton(55, "/images/right-arrow.png", "", values.color_chinese_violet);
             btn_sign_in.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             btn_sign_in.setBackground(values.color_chinese_violet);  // Màu nền của nút
             btn_sign_in.setForeground(Color.WHITE);  // Màu chữ của icon

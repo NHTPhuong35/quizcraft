@@ -20,7 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
-import quizcraft.DAL.User;
+import quizcraft.BLL.User;
 import static quizcraft.UI.CenterHome.center;
 import static quizcraft.UI.CenterHome.setCenterContent;
 

@@ -41,6 +41,7 @@ public class ConnectDatabase {
         driver = "com.mysql.cj.jdbc.Driver";
         userName = "root";
         password = "Phuong35";
+
     }
 
     public void connect() throws SQLException {
