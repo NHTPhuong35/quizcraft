@@ -156,10 +156,10 @@ public class TopicGUI extends JPanel {
         popupMenu = new JPopupMenu();
 
         JMenuItem createFolderItem = new JMenuItem("Tạo chủ đề mới");
-        createFolderItem.addActionListener(e -> createNode("Thư mục"));
+        createFolderItem.addActionListener(e -> createNode("Thư mục",createTopic()+""));
 
         JMenuItem createFileItem = new JMenuItem("Tạo câu hỏi mới");
-        createFileItem.addActionListener(e -> createNode(createQuestion()+""));
+        createFileItem.addActionListener(e -> createNode("question",createQuestion()+""));
 
         popupMenu.add(createFolderItem);
         popupMenu.add(createFileItem);
@@ -192,12 +192,12 @@ public class TopicGUI extends JPanel {
         }
     }
 
-    private void createNode(String type) {
+    private void createNode(String type, String name) {
         if (selectedNode == null) {
             return;
         }
         boolean isFolder = type.equals("Thư mục");
-        String nodeName = isFolder ? "New Folder" : "Mã câu hỏi";
+        String nodeName = isFolder ? "New Folder" : name;
         if (isFolder) {
             nodeName = showInputDialog(type);
         }
@@ -239,6 +239,7 @@ public class TopicGUI extends JPanel {
         dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
 
+        //Xử lí thêm topic xuống cơ sử dữ liệu
         return textField.getText();
     }
     
@@ -246,6 +247,40 @@ public class TopicGUI extends JPanel {
         CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
         
         return 0;// trả về mã câu hỏi
+    }
+    
+    private String createTopic(){
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Tạo chủ đề mới", true);
+        InputTypeText textField = new InputTypeText("Nhập tên chủ đề", 80, 40, Color.WHITE, values.color_chinese_violet,  Color.BLACK);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(textField, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel();
+        JButton okButton = new JButton("OK");
+        JButton cancelButton = new JButton("Hủy");
+
+        okButton.addActionListener(e -> {
+            textField.setEnabled(false);
+            dialog.dispose();
+        });
+
+        cancelButton.addActionListener(e -> {
+            dialog.dispose();
+        });
+
+        buttonPanel.add(okButton);
+        buttonPanel.add(cancelButton);
+        panel.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.add(panel);
+        dialog.pack();
+        dialog.setLocationRelativeTo(null);
+        dialog.setVisible(true);
+        
+        
+
+        return textField.getText(); // Trả về giá trị người dùng nhập hoặc null nếu họ hủy
     }
 
     class CustomTreeCellRenderer extends DefaultTreeCellRenderer {

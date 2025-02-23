@@ -54,5 +54,10 @@ public class TopicBLL {
     public ArrayList<Topic> getTopicsByParent(int parentId) {
         return topicByParent.getOrDefault(parentId, new ArrayList<>());
     }
+    
+    public void add(Topic u){
+        TopicDAL n = new TopicDAL();
+        n.add(u);
+    }
 }
 
