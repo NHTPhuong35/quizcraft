@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import quizcraft.BLL.Topic;
+import quizcraft.BLL.User;
 
 /**
  *
@@ -42,5 +43,19 @@ public class TopicDAL extends ConnectDatabase {
             }
         }
         return list;
+    }
+    
+    public void add(Topic u){
+        try {
+            connect();
+            String sql = "INSERT INTO topics (tpTitle, tpParent, tpStatus) VALUES ('"
+                    + u.getTpTitle()+ "', "
+                    + u.getTpParent()+ ", "
+                    + u.getTpStatus()+ ")";
+            executeUpdate(sql);
+            disconnect();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }

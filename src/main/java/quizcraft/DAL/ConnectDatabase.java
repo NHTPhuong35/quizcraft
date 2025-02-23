@@ -37,10 +37,10 @@ public class ConnectDatabase {
 
     public ConnectDatabase() {
         url = "jdbc:mysql://localhost:3306/";
-        dbName = "ql_thitn";
+        dbName = "tracnghiem";
         driver = "com.mysql.cj.jdbc.Driver";
         userName = "root";
-        password = "Phuong35";
+        password = "Oanh2004!";
 
     }
 

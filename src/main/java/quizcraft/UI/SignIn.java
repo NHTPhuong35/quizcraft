@@ -180,18 +180,26 @@ public class SignIn extends JFrame {
                 CustomerAlert c = new CustomerAlert("Mật khẩu không để trống", 2);
             } else {
                 UserBLL userBLL = new UserBLL();
-                User u = userBLL.search(email);
-                if (u == null) {
-                    CustomerAlert c = new CustomerAlert("Người dùng không tồn tại", 2);
+
+                if (!userBLL.checkEmail(email)) {
+                    CustomerAlert c = new CustomerAlert("Email không hợp lệ!", 2);
+                } else if (!userBLL.checkPassword(pass)) {
+                    CustomerAlert c = new CustomerAlert("Mật khẩu từ 5 đến 10 ký tự, chứa ít nhất 1 chữ số và 1 ký tự đặc biệt!", 2);
                 } else {
-                    if (pass.equals(u.getPassword())) {
-                        CustomerAlert c = new CustomerAlert("Đăng nhập thành công", 1);
-                        dispose();
-                        SwingUtilities.invokeLater(() -> new HomeScreen(u));
+                    User u = userBLL.search(email);
+                    if (u == null) {
+                        CustomerAlert c = new CustomerAlert("Người dùng không tồn tại", 2);
                     } else {
-                        CustomerAlert c = new CustomerAlert("Mật khẩu không chính xác", 2);
+                        if (userBLL.hashSHA256(pass).equals(u.getPassword())) {
+                            CustomerAlert c = new CustomerAlert("Đăng nhập thành công", 1);
+                            dispose();
+                            SwingUtilities.invokeLater(() -> new HomeScreen(u));
+                        } else {
+                            CustomerAlert c = new CustomerAlert("Mật khẩu không chính xác", 2);
+                        }
                     }
                 }
+
             }
 
         }
@@ -207,18 +215,26 @@ public class SignIn extends JFrame {
                 CustomerAlert c = new CustomerAlert("Mật khẩu nhập lại không khớp!", 2);
             } else {
                 UserBLL userBLL = new UserBLL();
-                User u = userBLL.search(email);
-                if (u == null) { //Chưa tồn tại email
-                    CustomerAlert c = new CustomerAlert("Đăng kí thành công", 1);
-                    usernamePane.setText(email);
-                    passwordPane.setPassword(pass);
-                    retype_passwordPane.setPassword("");
-                    SignIn();
-                    u = new User(1, "Ẩn danh", "Ẩn danh", email, pass, 0);
-                    userBLL.add(u);
+
+                if (!userBLL.checkEmail(email)) {
+                    CustomerAlert c = new CustomerAlert("Email không hợp lệ!", 2);
+                } else if (!userBLL.checkPassword(pass)) {
+                    CustomerAlert c = new CustomerAlert("Mật khẩu từ 5 đến 10 ký tự, chứa ít nhất 1 chữ số và 1 ký tự đặc biệt!", 2);
                 } else {
-                    CustomerAlert c = new CustomerAlert("Email đã tồn tại! Vui lòng sử dụng email khác", 2);
+                    User u = userBLL.search(email);
+                    if (u == null) { //Chưa tồn tại email
+                        CustomerAlert c = new CustomerAlert("Đăng kí thành công", 1);
+                        usernamePane.setText(email);
+                        passwordPane.setPassword(pass);
+                        retype_passwordPane.setPassword("");
+                        SignIn();
+                        u = new User(1, "Ẩn danh", "Ẩn danh", email, userBLL.hashSHA256(pass), 0);
+                        userBLL.add(u);
+                    } else {
+                        CustomerAlert c = new CustomerAlert("Email đã tồn tại! Vui lòng sử dụng email khác", 2);
+                    }
                 }
+
             }
 
         }
@@ -279,7 +295,6 @@ public class SignIn extends JFrame {
                     passwordPane.setPlaceHolder("Mật khẩu");
                     SignIn();
                 }
-                
 
             }
         }
