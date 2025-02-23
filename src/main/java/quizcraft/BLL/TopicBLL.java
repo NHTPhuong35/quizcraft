@@ -55,6 +55,14 @@ public class TopicBLL {
         return topicByParent.getOrDefault(parentId, new ArrayList<>());
     }
     
+    public int createTpID(){
+        int max = 0;
+        for(Topic t: listTopic){
+            if (max < t.getTpID()) max = t.getTpID();
+        }
+        return max + 1;
+    }
+    
     public void add(Topic u){
         TopicDAL n = new TopicDAL();
         n.add(u);

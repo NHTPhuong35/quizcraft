@@ -18,6 +18,13 @@ public class Topic {
         this.tpParent = tpParent;
         this.tpStatus = tpStatus;
     }
+    
+     public Topic(int tpID, String tpTitle, int tpParent) {
+        this.tpID = tpID;
+        this.tpTitle = tpTitle;
+        this.tpParent = tpParent;
+        this.tpStatus = 1;
+    }
 
     public int getTpID() {
         return tpID;
