@@ -41,6 +41,7 @@ public class ConnectDatabase {
         driver = "com.mysql.cj.jdbc.Driver";
         userName = "root";
         password = "Oanh2004!";
+
     }
 
     public void connect() throws SQLException {
@@ -88,6 +89,11 @@ public class ConnectDatabase {
             ex.printStackTrace();
         }
     }
+    
+    public Connection getConnection() {
+        return conn;
+    }
+
 
     //test connection
     public static void main(String[] args) throws SQLException {
