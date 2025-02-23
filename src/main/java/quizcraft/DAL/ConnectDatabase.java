@@ -37,10 +37,11 @@ public class ConnectDatabase {
 
     public ConnectDatabase() {
         url = "jdbc:mysql://localhost:3306/";
-        dbName = "tracnghiem";
+        dbName = "ql_thitn";
         driver = "com.mysql.cj.jdbc.Driver";
         userName = "root";
-        password = "Oanh2004!";
+        password = "Phuong35";
+
     }
 
     public void connect() throws SQLException {
@@ -88,6 +89,11 @@ public class ConnectDatabase {
             ex.printStackTrace();
         }
     }
+    
+    public Connection getConnection() {
+        return conn;
+    }
+
 
     //test connection
     public static void main(String[] args) throws SQLException {
