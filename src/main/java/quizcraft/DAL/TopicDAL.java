@@ -48,7 +48,8 @@ public class TopicDAL extends ConnectDatabase {
     public void add(Topic u){
         try {
             connect();
-            String sql = "INSERT INTO topics (tpTitle, tpParent, tpStatus) VALUES ('"
+            String sql = "INSERT INTO topics (tpID, tpTitle, tpParent, tpStatus) VALUES ("
+                    + u.getTpID()+ ", '"
                     + u.getTpTitle()+ "', "
                     + u.getTpParent()+ ", "
                     + u.getTpStatus()+ ")";

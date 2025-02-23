@@ -73,7 +73,9 @@ public class TopicGUI extends JPanel {
                         Object userObject = selectedNode.getUserObject();
                         if (userObject instanceof TreeNodeData) {
                             TreeNodeData nodeData = (TreeNodeData) userObject;
-                            if (!nodeData.isFolder) updateRightPanel(nodeData); // Cập nhật nội dung bên phải
+                            if (!nodeData.isFolder) {
+                                updateRightPanel(nodeData); // Cập nhật nội dung bên phải
+                            }
                         }
                     }
                 }
@@ -130,6 +132,7 @@ public class TopicGUI extends JPanel {
     }
 
     private void createTreeTopic(int topicID, DefaultMutableTreeNode parent) {
+        System.out.println("tpID " + topicID);
         ArrayList<Topic> listTopic_ParentNull = tBLL.getTopicsByParent(topicID);
         if (listTopic_ParentNull.isEmpty()) {
             return;
@@ -139,15 +142,16 @@ public class TopicGUI extends JPanel {
             DefaultMutableTreeNode invisibleRoot = new DefaultMutableTreeNode();
             DefaultTreeModel model = new DefaultTreeModel(invisibleRoot);
             for (Topic t : listTopic_ParentNull) {
-                DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), true));
+                DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
                 createTreeTopic(t.getTpID(), folderNode);
                 invisibleRoot.add(folderNode);
             }
             tree.setModel(model);
         } else {
             for (Topic t : listTopic_ParentNull) {
-                DefaultMutableTreeNode fileNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), true));
-                parent.add(fileNode);
+                DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
+                createTreeTopic(t.getTpID(), folderNode);
+                parent.add(folderNode);
             }
         }
     }
@@ -156,10 +160,10 @@ public class TopicGUI extends JPanel {
         popupMenu = new JPopupMenu();
 
         JMenuItem createFolderItem = new JMenuItem("Tạo chủ đề mới");
-        createFolderItem.addActionListener(e -> createNode("Thư mục",createTopic()+""));
+        createFolderItem.addActionListener(e -> createTopic());
 
         JMenuItem createFileItem = new JMenuItem("Tạo câu hỏi mới");
-        createFileItem.addActionListener(e -> createNode("question",createQuestion()+""));
+        createFileItem.addActionListener(e -> createQuestion());
 
         popupMenu.add(createFolderItem);
         popupMenu.add(createFileItem);
@@ -192,44 +196,41 @@ public class TopicGUI extends JPanel {
         }
     }
 
-    private void createNode(String type, String name) {
-        if (selectedNode == null) {
-            return;
-        }
-        boolean isFolder = type.equals("Thư mục");
-        String nodeName = isFolder ? "New Folder" : name;
-        if (isFolder) {
-            nodeName = showInputDialog(type);
-        }
-
-        DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(nodeName, isFolder));
-
-        selectedNode.add(newNode);
-        ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
-    }
-
-    private String showInputDialog(String type) {
-        JDialog dialog = new JDialog((Frame) null, "Nhập tên " + type, true);
+    private void createTopic() {
+        JDialog dialog = new JDialog((Frame) null, "Nhập tên chủ đề mới", true);
         dialog.setLayout(new BorderLayout());
 
-        JTextField textField = new JTextField(20);
+        JTextField textField = new JTextField();
+        textField.setPreferredSize(new Dimension(300, 30));
         JButton confirmButton = new JButton("OK");
         JButton cancelButton = new JButton("Hủy");
 
         JPanel inputPanel = new JPanel();
-        inputPanel.add(new JLabel("Tên " + type + ":"));
+        inputPanel.add(new JLabel("Tên "));
         inputPanel.add(textField);
 
         JPanel buttonPanel = new JPanel();
         buttonPanel.add(confirmButton);
         buttonPanel.add(cancelButton);
 
-        confirmButton.addActionListener(e -> {
-            dialog.dispose();
+        confirmButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                dialog.dispose();
+                selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
+                TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
+                TopicBLL tBLL = new TopicBLL();
+                int tpID = tBLL.createTpID();
+                Topic t = new Topic(tpID, textField.getText(), data.tpID);
+                tBLL.add(t);
+                DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
+                selectedNode.add(newNode);
+                ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
+
+            }
         });
 
         cancelButton.addActionListener(e -> {
-            textField.setText("");
             dialog.dispose();
         });
 
@@ -239,48 +240,14 @@ public class TopicGUI extends JPanel {
         dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
 
-        //Xử lí thêm topic xuống cơ sử dữ liệu
-        return textField.getText();
     }
-    
-    private int createQuestion(){
+
+    private int createQuestion() {
         CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
-        
+        selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
+        TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
+        System.out.println("tpID: "+data.tpID+" ,tpParent: "+data.tpParent);
         return 0;// trả về mã câu hỏi
-    }
-    
-    private String createTopic(){
-        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Tạo chủ đề mới", true);
-        InputTypeText textField = new InputTypeText("Nhập tên chủ đề", 80, 40, Color.WHITE, values.color_chinese_violet,  Color.BLACK);
-
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.add(textField, BorderLayout.CENTER);
-
-        JPanel buttonPanel = new JPanel();
-        JButton okButton = new JButton("OK");
-        JButton cancelButton = new JButton("Hủy");
-
-        okButton.addActionListener(e -> {
-            textField.setEnabled(false);
-            dialog.dispose();
-        });
-
-        cancelButton.addActionListener(e -> {
-            dialog.dispose();
-        });
-
-        buttonPanel.add(okButton);
-        buttonPanel.add(cancelButton);
-        panel.add(buttonPanel, BorderLayout.SOUTH);
-
-        dialog.add(panel);
-        dialog.pack();
-        dialog.setLocationRelativeTo(null);
-        dialog.setVisible(true);
-        
-        
-
-        return textField.getText(); // Trả về giá trị người dùng nhập hoặc null nếu họ hủy
     }
 
     class CustomTreeCellRenderer extends DefaultTreeCellRenderer {
@@ -319,9 +286,13 @@ public class TopicGUI extends JPanel {
 
         public String name;
         public boolean isFolder;
+        public int tpID;
+        public int tpParent;
 
-        public TreeNodeData(String name, boolean isFolder) {
+        public TreeNodeData(String name, int tpID, int tpParent, boolean isFolder) {
             this.name = name;
+            this.tpID = tpID;
+            this.tpParent = tpParent;
             this.isFolder = isFolder;
         }
 

@@ -34,6 +34,7 @@ quizcraft\UI\SignIn$1.class
 quizcraft\UI\WestMenu$1.class
 quizcraft\UI\QuestionGUI.class
 quizcraft\UI\Statistic.class
+quizcraft\UI\TopicGUI$2.class
 quizcraft\UI\values.class
 quizcraft\UI\InputTypePassword.class
 quizcraft\UI\CenterHome$4.class
