@@ -11,7 +11,7 @@ package quizcraft.BLL;
 public class Topic {
     private int tpID;
     private String tpTitle;
-    private int tpParent;
+    private int tpParent; 
     private int tpStatus;
 
     public Topic() {

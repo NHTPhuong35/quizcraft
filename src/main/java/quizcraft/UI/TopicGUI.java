@@ -26,6 +26,7 @@ public class TopicGUI extends JPanel {
     private JPopupMenu popupMenu;
     private DefaultMutableTreeNode selectedNode;
     private JPanel rightPanel; // Bảng bên phải
+    private DefaultMutableTreeNode invisibleRoot;
 
     public TopicGUI(int w, int h) {
         this.width = w;
@@ -92,6 +93,8 @@ public class TopicGUI extends JPanel {
                     if (data.isFolder) { // Nếu là thư mục, hiển thị menu chuột phải
                         showPopup(evt);
                     }
+                } else {
+                    showPopup(evt);
                 }
             }
         });
@@ -132,15 +135,17 @@ public class TopicGUI extends JPanel {
         rightPanel.revalidate();
         rightPanel.repaint();
     }
-    
-    private void createTreeQuestion(int topicID, DefaultMutableTreeNode parent){
+
+    private void createTreeQuestion(int topicID, DefaultMutableTreeNode parent) {
         QuestionBLL qBLL = new QuestionBLL();
         ArrayList<Question> list = qBLL.searchByTopicID(topicID);
-        if(list.isEmpty()) return;
-        for (Question q : list) {                       
-                DefaultMutableTreeNode questionNode = new DefaultMutableTreeNode(new TreeNodeData(q.getqID(), q.getqTopicID(), false));
-                parent.add(questionNode);
-            }
+        if (list.isEmpty()) {
+            return;
+        }
+        for (Question q : list) {
+            DefaultMutableTreeNode questionNode = new DefaultMutableTreeNode(new TreeNodeData(q.getqID(), q.getqTopicID(), false));
+            parent.add(questionNode);
+        }
     }
 
     private void createTreeTopic(int topicID, DefaultMutableTreeNode parent) {
@@ -150,7 +155,7 @@ public class TopicGUI extends JPanel {
         }
 
         if (parent == null) {
-            DefaultMutableTreeNode invisibleRoot = new DefaultMutableTreeNode();
+            invisibleRoot = new DefaultMutableTreeNode();
             DefaultTreeModel model = new DefaultTreeModel(invisibleRoot);
             for (Topic t : listTopic_ParentNull) {
                 DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
@@ -202,9 +207,14 @@ public class TopicGUI extends JPanel {
 
                 popupMenu.getComponent(0).setEnabled(!hasFileChild); // Không cho tạo thư mục nếu có tập tin
                 popupMenu.getComponent(1).setEnabled(!hasFolderChild); // Không cho tạo tập tin nếu có thư mục
-                popupMenu.show(tree, evt.getX(), evt.getY());
+
             }
+
+        } else {
+            popupMenu.getComponent(0).setEnabled(true); // Không cho tạo thư mục nếu có tập tin
+            popupMenu.getComponent(1).setEnabled(false); // Không cho tạo tập tin nếu có thư mục
         }
+        popupMenu.show(tree, evt.getX(), evt.getY());
     }
 
     private void createTopic() {
@@ -229,14 +239,24 @@ public class TopicGUI extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 dialog.dispose();
                 selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
-                TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
+
+                TreeNodeData data = (selectedNode != null) ? (TreeNodeData) selectedNode.getUserObject() : null;
                 TopicBLL tBLL = new TopicBLL();
                 int tpID = tBLL.createTpID();
-                Topic t = new Topic(tpID, textField.getText(), data.tpID);
+                Topic t = new Topic(tpID, textField.getText(), (data != null) ? data.tpID : 0);
+
                 tBLL.add(t);
                 DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
-                selectedNode.add(newNode);
-                ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
+
+                DefaultTreeModel model = (DefaultTreeModel) tree.getModel();
+
+                if (data == null) {
+                    invisibleRoot.add(newNode);
+                    model.reload(); // Reload toàn bộ cây nếu thêm vào root
+                } else {
+                    selectedNode.add(newNode);
+                    model.reload(selectedNode); // Reload node cha để cập nhật giao diện
+                }
 
             }
         });
@@ -258,10 +278,10 @@ public class TopicGUI extends JPanel {
         CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
         selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
         TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
-        System.out.println("tpID: "+data.tpID+" ,tpParent: "+data.tpParent);
+        System.out.println("tpID: " + data.tpID + " ,tpParent: " + data.tpParent);
         DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(questiionID, data.tpID, false));
-                selectedNode.add(newNode);
-                ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
+        selectedNode.add(newNode);
+        ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
     }
 
     class CustomTreeCellRenderer extends DefaultTreeCellRenderer {
@@ -309,9 +329,9 @@ public class TopicGUI extends JPanel {
             this.tpParent = tpParent;
             this.isFolder = isFolder;
         }
-        
+
         public TreeNodeData(int questionID, int tpID, boolean isFolder) {
-            this.name = questionID+"";
+            this.name = questionID + "";
             this.tpID = questionID;
             this.tpParent = tpID;
             this.isFolder = isFolder;

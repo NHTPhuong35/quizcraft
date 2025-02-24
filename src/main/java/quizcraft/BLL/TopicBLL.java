@@ -35,8 +35,8 @@ public class TopicBLL {
     private void buildTopicByParent() {
         topicByParent.clear();
         for (Topic topic : listTopic) {
-            int parentId = topic.getTpParent();
-            topicByParent.computeIfAbsent(parentId, k -> new ArrayList<>()).add(topic);
+            Integer parentId = topic.getTpParent();
+            topicByParent.computeIfAbsent(parentId==null?0:parentId, k -> new ArrayList<>()).add(topic);
         }
     }
 
