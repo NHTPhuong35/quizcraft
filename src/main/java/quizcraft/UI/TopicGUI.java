@@ -3,8 +3,12 @@ package quizcraft.UI;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Frame;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -27,6 +31,10 @@ public class TopicGUI extends JPanel {
     private DefaultMutableTreeNode selectedNode;
     private JPanel rightPanel; // Bảng bên phải
     private DefaultMutableTreeNode invisibleRoot;
+    private InputTypeText inputSearch;
+    private CircleButton btn_Search;
+    private JButton btn_Import;
+    private JScrollPane treeScrollPane;
 
     public TopicGUI(int w, int h) {
         this.width = w;
@@ -38,6 +46,43 @@ public class TopicGUI extends JPanel {
         setPreferredSize(new Dimension(width, height));
         setBackground(values.color_light_snow);
         setOpaque(true);
+        
+        
+        //JPanel north
+        JPanel wrapper = new JPanel(new BorderLayout(0, 0));
+        JPanel center = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel east = new JPanel(new GridBagLayout());
+        //Input + btn search
+        inputSearch = new InputTypeText("Tên câu hỏi, Mã câu hỏi, Chủ đề", width / 3 + 30, 35, values.color_snow, values.color_thistle, Color.BLACK);
+        btn_Search = new CircleButton(37, "/images/search.png","", values.color_chinese_violet);
+        center.add(inputSearch);
+        center.add(new JLabel("  "));
+        center.add(btn_Search);
+        center.setBackground(values.color_light_snow);
+        center.setOpaque(true);
+
+        //btn import
+        
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0; // Cột 0
+        gbc.gridy = 0; // Hàng 0
+        gbc.weightx = 1.0; // Trọng số ngang
+        gbc.weighty = 1.0; // Trọng số dọc
+        gbc.anchor = GridBagConstraints.CENTER; // Căn giữa
+        gbc.fill = GridBagConstraints.NONE; // Không kéo giãn button
+
+        
+        btn_Import = new JButton("Import");
+        btn_Import.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
+        btn_Import.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        east.add(btn_Import, gbc);
+        east.setBackground(values.color_light_snow);
+        east.setOpaque(true);
+
+        wrapper.setBackground(values.color_light_snow);
+        wrapper.setOpaque(true);
+        wrapper.add(BorderLayout.CENTER, center);
+        wrapper.add(BorderLayout.EAST, east);
 
         // Khởi tạo JTree
         tree = new JTree();
@@ -100,7 +145,7 @@ public class TopicGUI extends JPanel {
         });
 
         // Bọc JTree trong JScrollPane
-        JScrollPane treeScrollPane = new JScrollPane(tree);
+        treeScrollPane = new JScrollPane(tree);
         treeScrollPane.setBorder(null);
         treeScrollPane.setPreferredSize(new Dimension(width / 3, height));
 
@@ -120,8 +165,10 @@ public class TopicGUI extends JPanel {
         splitPane.setPreferredSize(new Dimension(width, height));
         splitPane.setDividerLocation(250); // Đặt vị trí chia (JTree chiếm 250px)
         splitPane.setResizeWeight(0.3); // JTree chiếm 30% giao diện
-
-        add(splitPane);
+        
+        setLayout(new BorderLayout(10,10));
+        add(BorderLayout.NORTH,wrapper);
+        add(BorderLayout.CENTER,splitPane);
     }
 
     //Gắn hiển thị chi tiết câu hỏi ở hàm này
@@ -204,13 +251,14 @@ public class TopicGUI extends JPanel {
                         hasFileChild = true;
                     }
                 }
-
+                selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
                 popupMenu.getComponent(0).setEnabled(!hasFileChild); // Không cho tạo thư mục nếu có tập tin
                 popupMenu.getComponent(1).setEnabled(!hasFolderChild); // Không cho tạo tập tin nếu có thư mục
 
             }
 
         } else {
+            selectedNode = null;
             popupMenu.getComponent(0).setEnabled(true); // Không cho tạo thư mục nếu có tập tin
             popupMenu.getComponent(1).setEnabled(false); // Không cho tạo tập tin nếu có thư mục
         }
@@ -238,7 +286,7 @@ public class TopicGUI extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 dialog.dispose();
-                selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
+                
 
                 TreeNodeData data = (selectedNode != null) ? (TreeNodeData) selectedNode.getUserObject() : null;
                 TopicBLL tBLL = new TopicBLL();
@@ -257,7 +305,8 @@ public class TopicGUI extends JPanel {
                     selectedNode.add(newNode);
                     model.reload(selectedNode); // Reload node cha để cập nhật giao diện
                 }
-
+                treeScrollPane.validate();
+                treeScrollPane.repaint();
             }
         });
 
@@ -278,7 +327,12 @@ public class TopicGUI extends JPanel {
         CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
         selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
         TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
+        //từ data lấy ra tpID để tạo Question
         System.out.println("tpID: " + data.tpID + " ,tpParent: " + data.tpParent);
+        //gắn đoạn mã hiện JPanel để tạo câu hỏi
+        
+
+        //Nếu mà người dùng đồng ý tạo thì gắn đoạn mã dưới đây để hiện câu hỏi đã tạo lên giao diện nữa nha, nếu không gắn là nó lưu xuống database mà không cập nhật giao diện á
         DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(questiionID, data.tpID, false));
         selectedNode.add(newNode);
         ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
