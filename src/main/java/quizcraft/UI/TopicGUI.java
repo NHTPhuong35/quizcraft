@@ -13,6 +13,8 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.JTree;
+import quizcraft.BLL.Question;
+import quizcraft.BLL.QuestionBLL;
 import quizcraft.BLL.Topic;
 import quizcraft.BLL.TopicBLL;
 
@@ -130,12 +132,21 @@ public class TopicGUI extends JPanel {
         rightPanel.revalidate();
         rightPanel.repaint();
     }
+    
+    private void createTreeQuestion(int topicID, DefaultMutableTreeNode parent){
+        QuestionBLL qBLL = new QuestionBLL();
+        ArrayList<Question> list = qBLL.searchByTopicID(topicID);
+        if(list.isEmpty()) return;
+        for (Question q : list) {                       
+                DefaultMutableTreeNode questionNode = new DefaultMutableTreeNode(new TreeNodeData(q.getqID(), q.getqTopicID(), false));
+                parent.add(questionNode);
+            }
+    }
 
     private void createTreeTopic(int topicID, DefaultMutableTreeNode parent) {
-        System.out.println("tpID " + topicID);
         ArrayList<Topic> listTopic_ParentNull = tBLL.getTopicsByParent(topicID);
         if (listTopic_ParentNull.isEmpty()) {
-            return;
+            createTreeQuestion(topicID, parent);
         }
 
         if (parent == null) {
@@ -242,12 +253,15 @@ public class TopicGUI extends JPanel {
 
     }
 
-    private int createQuestion() {
+    private void createQuestion() {
+        int questiionID = 0;
         CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
         selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
         TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
         System.out.println("tpID: "+data.tpID+" ,tpParent: "+data.tpParent);
-        return 0;// trả về mã câu hỏi
+        DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(questiionID, data.tpID, false));
+                selectedNode.add(newNode);
+                ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
     }
 
     class CustomTreeCellRenderer extends DefaultTreeCellRenderer {
@@ -293,6 +307,13 @@ public class TopicGUI extends JPanel {
             this.name = name;
             this.tpID = tpID;
             this.tpParent = tpParent;
+            this.isFolder = isFolder;
+        }
+        
+        public TreeNodeData(int questionID, int tpID, boolean isFolder) {
+            this.name = questionID+"";
+            this.tpID = questionID;
+            this.tpParent = tpID;
             this.isFolder = isFolder;
         }
 

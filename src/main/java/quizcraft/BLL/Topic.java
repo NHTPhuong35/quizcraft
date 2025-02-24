@@ -4,13 +4,18 @@
  */
 package quizcraft.BLL;
 
+/**
+ *
+ * @author ADMIN
+ */
 public class Topic {
     private int tpID;
     private String tpTitle;
     private int tpParent;
     private int tpStatus;
 
-    
+    public Topic() {
+    }
 
     public Topic(int tpID, String tpTitle, int tpParent, int tpStatus) {
         this.tpID = tpID;
@@ -19,7 +24,7 @@ public class Topic {
         this.tpStatus = tpStatus;
     }
     
-     public Topic(int tpID, String tpTitle, int tpParent) {
+    public Topic(int tpID, String tpTitle, int tpParent) {
         this.tpID = tpID;
         this.tpTitle = tpTitle;
         this.tpParent = tpParent;

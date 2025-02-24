@@ -27,8 +27,8 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import quizcraft.DAL.Answer;
-import quizcraft.DAL.Question;
+import quizcraft.BLL.Answer;
+import quizcraft.BLL.Question;
 
 public class QuestionGUI extends JPanel {
     private JPanel questionContainer; // Chứa danh sách các câu hỏi

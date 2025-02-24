@@ -5,8 +5,6 @@
 package quizcraft.BLL;
 
 import java.util.ArrayList;
-import quizcraft.DAL.Answer;
-import quizcraft.DAL.Question;
 import quizcraft.DAL.QuestionDAL;
 
 /**
@@ -83,5 +81,13 @@ public class QuestionBLL {
         if (q.deleteQuestion(10)) {
             System.out.println("thanh cong");
         }
+    }
+    
+    public ArrayList<Question> searchByTopicID(int topicID){
+        ArrayList<Question> search = new ArrayList<>();
+        for(Question q: list){
+            if(q.getqTopicID() == topicID) search.add(q);
+        }
+        return search;
     }
 }
