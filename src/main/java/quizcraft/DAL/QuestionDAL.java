@@ -4,6 +4,8 @@
  */
 package quizcraft.DAL;
 
+import quizcraft.BLL.Answer;
+import quizcraft.BLL.Question;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
