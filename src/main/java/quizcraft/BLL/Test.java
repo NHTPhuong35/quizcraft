@@ -6,18 +6,34 @@ package quizcraft.BLL;
 
 import java.sql.Date;
 
-
 public class Test {
+
     private int testID, testTime, tpID, num_easy, num_medium, num_diff, testLimit, testStatus;
     private String testCode, testTitle;
     private Date testDate;
 
-    public Test(int testID, String testCode, String testTitle, int testTime, int tpID , int num_easy, int num_medium, int num_diff, int testLimit, Date testDate, int testStatus) {
+    public Test() {
+
+    }
+
+    public Test(int testID, String testCode, String testTitle, int testTime, int tpID, int num_easy, int num_medium, int num_diff, int testLimit, Date testDate, int testStatus) {
         this.testID = testID;
         this.testCode = testCode;
         this.testTitle = testTitle;
         this.testTime = testTime;
         this.tpID = tpID;
+        this.num_easy = num_easy;
+        this.num_medium = num_medium;
+        this.num_diff = num_diff;
+        this.testLimit = testLimit;
+        this.testStatus = testStatus;
+        this.testDate = testDate;
+    }
+
+    public Test(int testID, String testTitle, int testTime, int num_easy, int num_medium, int num_diff, int testLimit, Date testDate, int testStatus) {
+        this.testID = testID;
+        this.testTitle = testTitle;
+        this.testTime = testTime;
         this.num_easy = num_easy;
         this.num_medium = num_medium;
         this.num_diff = num_diff;
@@ -113,6 +129,5 @@ public class Test {
     public void setTestDate(Date testDate) {
         this.testDate = testDate;
     }
-    
-    
+
 }

@@ -9,6 +9,7 @@ package quizcraft.BLL;
  * @author ADMIN
  */
 public class Answer {
+
     private int awID;
     private int qID;
     private String awContent, awPictures;
@@ -33,6 +34,13 @@ public class Answer {
         this.awContent = awContent;
         this.isRight = isRight;
         this.awStatus = awStatus;
+    }
+
+    public Answer(int awID, String awContent, String awPictures, int isRight) {
+        this.awID = awID;
+        this.awContent = awContent;
+        this.awPictures = awPictures;
+        this.isRight = isRight;
     }
 
     public int getAwID() {
@@ -72,9 +80,9 @@ public class Answer {
     }
 
     public void setIsRight(int isRight) {
-        this.isRight = isRight;  
+        this.isRight = isRight;
     }
- 
+
     public int getAwStatus() {
         return awStatus;
     }
@@ -87,7 +95,5 @@ public class Answer {
     public String toString() {
         return "Answer{" + "awID=" + awID + ", qID=" + qID + ", awContent=" + awContent + ", awPictures=" + awPictures + ", isRight=" + isRight + ", awStatus=" + awStatus + '}';
     }
-    
-    
-    
+
 }
