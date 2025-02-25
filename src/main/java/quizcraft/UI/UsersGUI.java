@@ -82,7 +82,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         JPanel center = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         JPanel east = new JPanel(new GridBagLayout());
         //Input + btn search
-        input = new InputTypeText("Họ Tên, mã tài khoản", width / 3 + 30, 35, Color.WHITE, values.color_thistle, Color.BLACK);
+        input = new InputTypeText("Họ Tên, mã tài khoản", width / 3 + 30, 35, values.color_snow, values.color_thistle, Color.BLACK);
         btn_Search = new CircleButton(37, "/images/search.png","", values.color_chinese_violet);
         center.add(input);
         center.add(new JLabel("  "));
@@ -113,6 +113,8 @@ public class UsersGUI extends JPanel implements MouseListener {
         wrapper.setOpaque(true);
         wrapper.add(BorderLayout.CENTER, center);
         wrapper.add(BorderLayout.EAST, east);
+        
+        
         //Table
         String[] columnNames = {"ID", "Họ tên", "Tên", "Email", "Vai trò"};
         tableModel = new DefaultTableModel();
