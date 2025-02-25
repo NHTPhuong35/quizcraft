@@ -158,7 +158,7 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new UsersGUI(w, h));
                 break;
             case "Đề thi":
-                CenterHome.setCenterContent(new JPanel());
+                CenterHome.setCenterContent(new CreateExam(w,h));
                 break;
             case "Câu hỏi":
                 CenterHome.setCenterContent(new JPanel());
