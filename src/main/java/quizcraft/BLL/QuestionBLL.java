@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import quizcraft.DAL.QuestionDAL;
 
+
 public class QuestionBLL {
 
     private ArrayList<Question> list;
@@ -65,11 +66,13 @@ public class QuestionBLL {
         ArrayList<Question> list = new ArrayList<>();
         HashSet<Integer> questionIds = new HashSet<>();
 
+
         try {
             String[] idArray = ids.split(",");
 
             for (String idStr : idArray) {
                 int tpID = Integer.parseInt(idStr.trim());
+
 
                 ArrayList<Question> questions = questionDal.getAllQuestion(tpID);
 
@@ -146,6 +149,7 @@ public class QuestionBLL {
         }
     }
 
+
     public ArrayList<Question> filterQuestions(Integer qID, String qContent) {
         ArrayList<Question> filteredQuestions = new ArrayList<>();
 
@@ -155,6 +159,7 @@ public class QuestionBLL {
 
             if (matchQID && matchContent) {
                 filteredQuestions.add(q);
+
             }
         }
 

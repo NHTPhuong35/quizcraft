@@ -27,7 +27,7 @@ public class WestMenu extends JPanel {
         height = h;
         
         if (HomeScreen.inforAccount.getIsAdmin() == 1) {
-            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Lịch sử", "Người dùng", "Thống kê"};
+            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Người dùng", "Thống kê"};
         } else {
             listChucNang = new String[]{"Đề thi", "Lịch sử"};
         }
