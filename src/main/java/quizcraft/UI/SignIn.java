@@ -265,7 +265,6 @@ public class SignIn extends JFrame {
                 btn_sign_in.setBackground(values.color_thistle);
                 String email = usernamePane.getText();
                 String password = passwordPane.getPassword();
-                System.out.println("e: " + email + ", p: " + password);
                 if (isSignIn) {
                     regexSignIn(email, password);
                 } else {
