@@ -54,7 +54,7 @@ public class CenterHome extends JPanel implements MouseListener {
         setLayout(new BorderLayout(0, 0));
         setBackground(values.color_light_snow);
         setOpaque(true);
-        setBorder(new EmptyBorder(0, 0, 0, 10));
+        setBorder(new EmptyBorder(0, 0, 10, 10));
         init();
     }
 
