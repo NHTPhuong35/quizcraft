@@ -338,11 +338,11 @@ public class UsersGUI extends JPanel implements MouseListener {
                     continue;
                 }
 
-                String fullName = getCellValue(row.getCell(0));
-                String email = getCellValue(row.getCell(1));
+                String fullName = getCellValue(row.getCell(0)).trim();
+                String email = getCellValue(row.getCell(1)).trim();
                 String[] arr_fullname = fullName.split(" ");
                 String name = arr_fullname[arr_fullname.length - 1];
-                String password = getCellValue(row.getCell(2));
+                String password = getCellValue(row.getCell(2)).trim();
 
                 boolean flag = true;
                 for (User u : userList) {
