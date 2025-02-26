@@ -17,7 +17,6 @@ quizcraft\DAL\ResultDAL.class
 quizcraft\BLL\Exam.class
 quizcraft\UI\UsersGUI$2.class
 quizcraft\UI\InputTypeText.class
-quizcraft\UI\QuestionPanel$3.class
 quizcraft\BLL\Topic.class
 quizcraft\UI\QuestionPanel$1.class
 quizcraft\UI\TopicGUI$CustomTreeCellRenderer.class

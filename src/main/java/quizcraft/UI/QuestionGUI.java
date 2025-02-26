@@ -30,22 +30,38 @@ import javax.swing.JTextArea;
 import quizcraft.DAL.Answer;
 import quizcraft.DAL.Question;
 
-public class QuestionGUI extends JPanel {
+public class QuestionGUI extends JFrame {
     private JPanel questionContainer; // Chứa danh sách các câu hỏi
     private JScrollPane scrollPane;
-    private JButton btnAddQuestion, btnSave, btnTopic;
+    private JButton btnAddQuestion, btnSave;
     private ArrayList<QuestionPanel> questionPanels = new ArrayList<>();
     private JPanel pnHeader;
     
     private ArrayList<Question> questionsList;
+    private TopicGUI parentTopic;
     
-    public QuestionGUI() {
+    public QuestionGUI(TopicGUI parentTopic) {
+        this.parentTopic = parentTopic;
         init();
     }
 
+    public ArrayList<Question> getQuestionsList() {
+        if (questionsList == null) {
+            questionsList = new ArrayList<>();
+        }
+        return questionsList;
+    }
+
+    public void setQuestionsList(ArrayList<Question> questionsList) {
+        this.questionsList = questionsList;
+    }
+
+    
     public void init() {
+        this.setTitle("Nhập câu hỏi trắc nghiệm");
+        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        this.setSize(500, 500);
         this.setLayout(new BorderLayout());
-        this.setPreferredSize(new Dimension(500, 500));
         
         // Panel chứa danh sách câu hỏi
         questionContainer = new JPanel();
@@ -53,21 +69,23 @@ public class QuestionGUI extends JPanel {
 
         scrollPane = new JScrollPane(questionContainer);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        add(scrollPane, BorderLayout.CENTER);
-
+        
         // Panel điều khiển
         JPanel controlPanel = new JPanel();
         btnAddQuestion = new JButton("Thêm câu hỏi");
         btnSave = new JButton("Lưu câu hỏi");
-        btnTopic = new JButton("Chọn chủ đề");
 
         btnAddQuestion.addActionListener(e -> addNewQuestion());
         btnSave.addActionListener(e -> saveQuestions());
         
-        controlPanel.add(btnTopic);
         controlPanel.add(btnAddQuestion);
         controlPanel.add(btnSave);
+        
         add(controlPanel, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+        
+        setVisible(true);
+        setLocationRelativeTo(null);
     }
 
 
@@ -99,23 +117,26 @@ public class QuestionGUI extends JPanel {
             ArrayList<Answer> answersList = new ArrayList<>();
             
             //Khởi tạo danh sách câu trả lời riêng cho mỗi câu hỏi
-            Question q = new Question(qp.getQuestionID(), qp.getQuestion(), qp.getImQuestion(), 0, qp.getLevel(), 1);
+            Question q = new Question(qp.getQuestion(), qp.getImQuestion(), 0, qp.getLevel(), 1);
                                  
             String[] answers = qp.getAnswers();
+            String[] answersImage = qp.getImAnswers();
             int index = qp.getCorrectAnswerIndex();
             
-            for (int j = 0; j < 4; j++) {
+            for (int j = 0; j < 5; j++) {
                 boolean isCorrect = (index == j);
-                Answer a = new Answer(j + 1, qp.getQuestionID(), answers[j], "null", isCorrect ? 1 : 0, 1);
+                Answer a = new Answer(answers[j], answersImage[j], isCorrect ? 1 : 0, 1);
                 answersList.add(a);
             }
             q.setAwList(answersList);
             questionsList.add(q);
         }
-        showGUI();
-        questionContainer.removeAll();
-        questionContainer.revalidate();
-        questionContainer.repaint();
+        
+        // Gửi danh sách câu hỏi về TopicGUI
+        if (parentTopic != null) {
+            parentTopic.createQuestion(questionsList);
+        }
+        this.dispose();
     }
     
     private void showGUI(){
@@ -128,15 +149,4 @@ public class QuestionGUI extends JPanel {
         
     }
 
- 
-    public static void main(String[] args) {
-        JFrame f = new JFrame();
-        f.setSize(500, 500);
-        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        f.setLocationRelativeTo(null);
-
-        QuestionGUI pn = new QuestionGUI();
-        f.add(pn);
-        f.setVisible(true);
-    }
 }

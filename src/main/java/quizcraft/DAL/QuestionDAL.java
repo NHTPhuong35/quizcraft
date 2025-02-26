@@ -77,7 +77,8 @@ public class QuestionDAL extends ConnectDatabase {
         return list;
     }
 
-    public boolean addQuestion(Question question) {
+    public int addQuestion(Question question) {
+        int generatedQID = -1;
         String query = "INSERT INTO questions (qContent, qPictures, qTopicID, qLevel, qStatus) VALUES (?, ?, ?, ?, ?)";
         try {
             connect();
@@ -93,7 +94,7 @@ public class QuestionDAL extends ConnectDatabase {
             if (affectedRows > 0) {
                 ResultSet rs = ps.getGeneratedKeys();
                 if (rs.next()) {
-                    int generatedQID = rs.getInt(1);  // Lấy qID mới được tạo
+                    generatedQID = rs.getInt(1);  // Lấy qID mới được tạo
                     rs.close();
 
                     // Thêm danh sách câu trả lời vào bảng answers
@@ -102,12 +103,11 @@ public class QuestionDAL extends ConnectDatabase {
                     }
                 }
                 disconnect();
-                return true;
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return false;
+        return generatedQID;
     }
 
 
@@ -192,6 +192,38 @@ public class QuestionDAL extends ConnectDatabase {
         }
         return false;
     }
+    
+    public ArrayList<Question> searchQuestionsByTopicID(int topicID) {
+        String query = "SELECT * FROM questions WHERE qTopicID = ?";
+        ArrayList<Question> list = new ArrayList<>();
+
+        try {
+            connect();
+            PreparedStatement ps = super.getConnection().prepareStatement(query);
+            ps.setInt(1, topicID);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                int qID = rs.getInt("qID");
+                String qContent = rs.getString("qContent");
+                String qPictures = rs.getString("qPictures");
+                int qTopicID = rs.getInt("qTopicID");
+                String qLevel = rs.getString("qLevel");
+                int qStatus = rs.getInt("qStatus");
+
+                ArrayList<Answer> awList = readAnswersByQuestionID(qID);
+
+                Question question = new Question(qID, qContent, qPictures, qTopicID, qLevel, qStatus, awList);
+                list.add(question);
+            }
+            disconnect();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
 
 
     public static void main(String[] args) {
@@ -199,19 +231,17 @@ public class QuestionDAL extends ConnectDatabase {
         
         // Tạo danh sách đáp án
         ArrayList<Answer> awList = new ArrayList<>();
-        awList.add(new Answer(0, 0, "hungry2", "null", 0, 1));  // ID sẽ tự tạo
-        awList.add(new Answer(0, 0, "happy2", "null", 0, 1));
-        awList.add(new Answer(0, 0, "full2", "null", 0, 1));
-        awList.add(new Answer(0, 0, "student2", "null", 1, 1));
+        awList.add(new Answer( "hungry2", "null", 0, 1));  // ID sẽ tự tạo
+        awList.add(new Answer( "happy2", "null", 0, 1));
+        awList.add(new Answer( "full2", "null", 0, 1));
+        awList.add(new Answer( "student2", "null", 1, 1));
 
         // Tạo câu hỏi (qID tự động sinh)
-        Question ques = new Question(9, "What do you do?11111", "anh3.png", 1, "Khó", 1, awList);
+        Question ques = new Question( "What do you do?11111", "anh3.png", 1, "Khó", 1, awList);
 
-        if (q.updateQuestion(ques)) {
-            System.out.println("thanh cong");
-        }
+        System.out.println(q.addQuestion(ques));
 
-//        ArrayList<Question> list = q.readQuestions();
+//        ArrayList<Question> list = q.searchQuestionsByTopicID(4);
 //        for(Question x: list){
 //            System.out.println(x.toString());
 //        }

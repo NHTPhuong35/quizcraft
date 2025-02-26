@@ -33,7 +33,7 @@ public class QuestionBLL {
         QuestionDAL dao = new QuestionDAL();
         list = dao.readQuestions();
     }
-    public boolean addQuestion(Question question){
+    public int addQuestion(Question question){
         QuestionDAL dao = new QuestionDAL();
         list.add(question);
         return dao.addQuestion(question);
@@ -61,27 +61,43 @@ public class QuestionBLL {
         return false;
     }
     
+    public ArrayList<Question> searchQuestionsByTopicID(int topicID){
+        QuestionDAL dao = new QuestionDAL();
+        return dao.searchQuestionsByTopicID(topicID);
+    }
+    
+    public Question searchQuestionByQuestionID(int qID){
+        init();
+        for(int i=0; i<list.size(); i++){
+            if(list.get(i).getqID() == qID){
+                return list.get(i);
+            }
+        }
+        return null;
+    }
+    
     public static void main(String[] args) {
         QuestionBLL q = new QuestionBLL();
-        ArrayList<Question> list = new ArrayList<>();
-        list = q.getList();
-        
-        // Tạo danh sách đáp án
-        ArrayList<Answer> awList = new ArrayList<>();
-        awList.add(new Answer(0, 0, "hungry", "null", 0, 1));  // ID sẽ tự tạo
-        awList.add(new Answer(0, 0, "happy", "null", 0, 1));
-        awList.add(new Answer(0, 0, "full", "null", 0, 1));
-        awList.add(new Answer(0, 0, "student", "null", 1, 1));
-
-        // Tạo câu hỏi (qID tự động sinh)
-        Question ques = new Question(10, "What do you do?", "anh3.png", 1, "Khó", 1, awList);
-        
-//        for(Question x: list){
-//            System.out.println(x.toString());
-//        }
-        
-        if (q.deleteQuestion(10)) {
-            System.out.println("thanh cong");
+//        ArrayList<Question> list = new ArrayList<>();
+//        list = q.getList();
+//        
+//        // Tạo danh sách đáp án
+//        ArrayList<Answer> awList = new ArrayList<>();
+//        awList.add(new Answer(0, 0, "hungry", "null", 0, 1));  // ID sẽ tự tạo
+//        awList.add(new Answer(0, 0, "happy", "null", 0, 1));
+//        awList.add(new Answer(0, 0, "full", "null", 0, 1));
+//        awList.add(new Answer(0, 0, "student", "null", 1, 1));
+//
+//        // Tạo câu hỏi (qID tự động sinh)
+//        Question ques = new Question(10, "What do you do?", "anh3.png", 1, "Khó", 1, awList);
+//        
+        ArrayList<Question> list = q.searchQuestionsByTopicID(4);
+        for(Question x: list){
+            System.out.println(x.toString());
         }
+        
+//        if (q.deleteQuestion(10)) {
+//            System.out.println("thanh cong");
+//        }
     }
 }

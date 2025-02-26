@@ -13,8 +13,10 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.JTree;
+import quizcraft.BLL.QuestionBLL;
 import quizcraft.BLL.Topic;
 import quizcraft.BLL.TopicBLL;
+import quizcraft.DAL.Question;
 
 public class TopicGUI extends JPanel {
 
@@ -24,6 +26,8 @@ public class TopicGUI extends JPanel {
     private JPopupMenu popupMenu;
     private DefaultMutableTreeNode selectedNode;
     private JPanel rightPanel; // Bảng bên phải
+
+    private QuestionBLL qBLL;
 
     public TopicGUI(int w, int h) {
         this.width = w;
@@ -40,6 +44,7 @@ public class TopicGUI extends JPanel {
         tree = new JTree();
         tree.setRootVisible(false);
         tBLL = new TopicBLL();
+        qBLL = new QuestionBLL();
         createTreeTopic(0, null);
         tree.setCellRenderer(new CustomTreeCellRenderer());
         tree.putClientProperty("JTree.lineStyle", "None");
@@ -73,7 +78,9 @@ public class TopicGUI extends JPanel {
                         Object userObject = selectedNode.getUserObject();
                         if (userObject instanceof TreeNodeData) {
                             TreeNodeData nodeData = (TreeNodeData) userObject;
-                            if (!nodeData.isFolder) updateRightPanel(nodeData); // Cập nhật nội dung bên phải
+                            if (!nodeData.isFolder) {
+                                updateRightPanel(nodeData); // Cập nhật nội dung bên phải
+                            }
                         }
                     }
                 }
@@ -123,31 +130,53 @@ public class TopicGUI extends JPanel {
         int h = rightPanel.getHeight();
         //Mã câu hỏi: nodeData.name
         rightPanel.removeAll(); // Xóa nội dung cũ
-        JLabel fileLabel = new JLabel("Mã câu hỏi: " + nodeData.name, SwingConstants.CENTER);
-        rightPanel.add(fileLabel, BorderLayout.CENTER);
+//        JLabel fileLabel = new JLabel("Mã câu hỏi: " + nodeData.toString(), SwingConstants.CENTER);
+
+        QuestionPanel questionDetails = new QuestionPanel();
+        questionDetails.setQuestionID(nodeData.getId());
+        
+        Question q = qBLL.searchQuestionByQuestionID(nodeData.getId());
+        if(q != null){
+            questionDetails.setDataQuestion(q);
+        }
+            
+        rightPanel.add(questionDetails, BorderLayout.CENTER);
         rightPanel.revalidate();
         rightPanel.repaint();
     }
 
     private void createTreeTopic(int topicID, DefaultMutableTreeNode parent) {
         ArrayList<Topic> listTopic_ParentNull = tBLL.getTopicsByParent(topicID);
-        if (listTopic_ParentNull.isEmpty()) {
+        if (listTopic_ParentNull == null || listTopic_ParentNull.isEmpty()) {
+            if (topicID != 0) { // Kiểm tra topicID hợp lệ trước khi truy vấn câu hỏi
+                ArrayList<Question> questionsList = qBLL.searchQuestionsByTopicID(topicID);
+                if (questionsList != null && !questionsList.isEmpty()) {
+                    selectedNode = parent;  // Cập nhật node đang chọn
+                    for(Question q: questionsList){
+                        createNode(q.getqID(),"id: "+q.getqID(), "File");
+                    }
+                }
+            }
             return;
         }
 
+
         if (parent == null) {
-            DefaultMutableTreeNode invisibleRoot = new DefaultMutableTreeNode();
-            DefaultTreeModel model = new DefaultTreeModel(invisibleRoot);
+            DefaultMutableTreeNode invisibleRoot = new DefaultMutableTreeNode(); //tạo 1 node
+            DefaultTreeModel model = new DefaultTreeModel(invisibleRoot); //điều khiển cấu trúc cây
             for (Topic t : listTopic_ParentNull) {
-                DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), true));
+                DefaultMutableTreeNode folderNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpID(),t.getTpTitle(), true));
                 createTreeTopic(t.getTpID(), folderNode);
                 invisibleRoot.add(folderNode);
             }
             tree.setModel(model);
         } else {
             for (Topic t : listTopic_ParentNull) {
-                DefaultMutableTreeNode fileNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), true));
+                DefaultMutableTreeNode fileNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpID(),t.getTpTitle(), true));
                 parent.add(fileNode);
+
+                // Gọi đệ quy để tiếp tục xây cây cho các con của node này
+                createTreeTopic(t.getTpID(), fileNode);
             }
         }
     }
@@ -156,10 +185,10 @@ public class TopicGUI extends JPanel {
         popupMenu = new JPopupMenu();
 
         JMenuItem createFolderItem = new JMenuItem("Tạo chủ đề mới");
-        createFolderItem.addActionListener(e -> createNode("Thư mục"));
+        createFolderItem.addActionListener(e -> showInputDialog());
 
         JMenuItem createFileItem = new JMenuItem("Tạo câu hỏi mới");
-        createFileItem.addActionListener(e -> createNode(createQuestion()+""));
+        createFileItem.addActionListener(e -> new QuestionGUI(this));
 
         popupMenu.add(createFolderItem);
         popupMenu.add(createFileItem);
@@ -192,24 +221,27 @@ public class TopicGUI extends JPanel {
         }
     }
 
-    private void createNode(String type) {
+    private void createNode(int id, String nodeName, String type) {
         if (selectedNode == null) {
             return;
         }
+
         boolean isFolder = type.equals("Thư mục");
-        String nodeName = isFolder ? "New Folder" : "Mã câu hỏi";
+
         if (isFolder) {
-            nodeName = showInputDialog(type);
+            DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(id, nodeName, true));
+            selectedNode.add(newNode);
+        } else {
+            DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(id, nodeName, false));
+            selectedNode.add(newNode);
         }
 
-        DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(nodeName, isFolder));
-
-        selectedNode.add(newNode);
+        // Cập nhật lại cây
         ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
     }
 
-    private String showInputDialog(String type) {
-        JDialog dialog = new JDialog((Frame) null, "Nhập tên " + type, true);
+    private void showInputDialog() {
+        JDialog dialog = new JDialog((Frame) null, "Nhập tên thư mục", true);
         dialog.setLayout(new BorderLayout());
 
         JTextField textField = new JTextField(20);
@@ -217,7 +249,7 @@ public class TopicGUI extends JPanel {
         JButton cancelButton = new JButton("Hủy");
 
         JPanel inputPanel = new JPanel();
-        inputPanel.add(new JLabel("Tên " + type + ":"));
+        inputPanel.add(new JLabel("Tên thư mục" + ":"));
         inputPanel.add(textField);
 
         JPanel buttonPanel = new JPanel();
@@ -225,7 +257,18 @@ public class TopicGUI extends JPanel {
         buttonPanel.add(cancelButton);
 
         confirmButton.addActionListener(e -> {
+            if (textField.getText().trim().equals("")) {
+                JOptionPane.showMessageDialog(null,"Tên topic không được để trống", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+            }
+            TreeNodeData parentData = (TreeNodeData) selectedNode.getUserObject();         
+            Topic t = new Topic(0, textField.getText(), parentData.id, 1);
+            
+            //Gọi hàm thêm topic
+//            int tpID = tBLL.addTopic(t);
+            
             dialog.dispose();
+            
+            createNode(1, textField.getText(),"Thư mục");
         });
 
         cancelButton.addActionListener(e -> {
@@ -239,15 +282,27 @@ public class TopicGUI extends JPanel {
         dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
 
-        return textField.getText();
-    }
-    
-    private int createQuestion(){
-        CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
         
-        return 0;// trả về mã câu hỏi
+        
     }
 
+    public void createQuestion(ArrayList<Question> questions) {      
+        if (!questions.isEmpty()) {
+            // Sau khi có danh sách câu hỏi, tạo node
+            for (Question q : questions) {               
+                TreeNodeData parentData = (TreeNodeData) selectedNode.getUserObject();               
+                
+                q.setqTopicID(parentData.getId());
+                int qID = qBLL.addQuestion(q); //thêm câu hỏi
+                
+                if(qID != -1){
+                    createNode(qID,"id: "+ qID, "File");
+                }               
+            }
+        }
+    }
+
+    //design cách hiển thị từng node
     class CustomTreeCellRenderer extends DefaultTreeCellRenderer {
 
         private final Icon folderIcon;
@@ -280,19 +335,46 @@ public class TopicGUI extends JPanel {
     }
 
     // Lớp lưu trữ dữ liệu node
-    class TreeNodeData {
+    class TreeNodeData {        
+        private int id;
+        private String name;
+        private boolean isFolder;
 
-        public String name;
-        public boolean isFolder;
-
-        public TreeNodeData(String name, boolean isFolder) {
+        public TreeNodeData(int id, String name, boolean isFolder) {
+            this.id = id;
             this.name = name;
+            this.isFolder = isFolder;
+        }
+
+        public int getId() {
+            return id;
+        }
+
+        public void setId(int id) {
+            this.id = id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public boolean isIsFolder() {
+            return isFolder;
+        }
+
+        public void setIsFolder(boolean isFolder) {
             this.isFolder = isFolder;
         }
 
         @Override
         public String toString() {
-            return name;
+            return name; // Để hiển thị trong JTree
         }
     }
+
+
 }

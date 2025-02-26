@@ -30,13 +30,21 @@ public class Question {
         this.awList = awList;
     }
 
-    public Question(int qID, String qContent, String qPictures, int qTopicID, String qLevel, int qStatus) {
-        this.qID = qID;
+    public Question(String qContent, String qPictures, int qTopicID, String qLevel, int qStatus) {
         this.qContent = qContent;
         this.qPictures = qPictures;
         this.qTopicID = qTopicID;
         this.qLevel = qLevel;
         this.qStatus = qStatus;
+    }
+
+    public Question(String qContent, String qPictures, int qTopicID, String qLevel, int qStatus, ArrayList<Answer> awList) {
+        this.qContent = qContent;
+        this.qPictures = qPictures;
+        this.qTopicID = qTopicID;
+        this.qLevel = qLevel;
+        this.qStatus = qStatus;
+        this.awList = awList;
     }
 
     public ArrayList<Answer> getAwList() {
