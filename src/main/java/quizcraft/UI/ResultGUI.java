@@ -25,6 +25,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -33,6 +34,7 @@ import quizcraft.BLL.UserBLL;
 import quizcraft.BLL.Result;
 import quizcraft.DAL.ResultDAL;
 import quizcraft.BLL.Test;
+import quizcraft.BLL.TestBLL;
 import quizcraft.DAL.TestDAL;
 import quizcraft.BLL.User;
 
@@ -40,7 +42,7 @@ import quizcraft.BLL.User;
  *
  * @author hp
  */
-public class ResultGUI extends JPanel implements MouseListener {
+public class ResultGUI extends JPanel{
 
     private int width;
     private int height;
@@ -63,40 +65,45 @@ public class ResultGUI extends JPanel implements MouseListener {
         setPreferredSize(new Dimension(width, height));
         setBackground(values.color_light_snow);
         setOpaque(true);
+        setBorder(new EmptyBorder(30,0,0,0));
+        init_listResult_listTest(HomeScreen.inforAccount.getId());
 
-        //Table
-        String[] columnNames = {"ID", "Tên đề thi", "Thời gian", "Ngày thi", "Số câu", "Nộp bài", "Kết quả"};
-        tableModel = new DefaultTableModel();
-        tableModel.setColumnIdentifiers(columnNames);
+        if (listResult.isEmpty()) {
+            add(new JLabel("Thí sinh chưa từng thi! Không tồn tại lịch sử thi", JLabel.CENTER));
+        } else {
+            //Table
+            String[] columnNames = {"ID", "Tên đề thi", "Thời gian", "Ngày thi", "Số câu", "Nộp bài", "Kết quả"};
+            tableModel = new DefaultTableModel();
+            tableModel.setColumnIdentifiers(columnNames);
 
-        // Tạo đối tượng JTable và gán mô hình dữ liệu
-        table = new JTable(tableModel) {
+            // Tạo đối tượng JTable và gán mô hình dữ liệu
+            table = new JTable(tableModel) {
 
-            @Override
-            public boolean isCellEditable(int row, int column) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
 
-                return false;
-            }
+                    return false;
+                }
 
-        };
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+            };
+            table.setEnabled(false);
 
 //        UserBLL userBLL = new UserBLL();
 //        ArrayList<User> list = userBLL.getList();
-        init_listResult_listTest(HomeScreen.inforAccount.getId());
-        addDataInTable(listTest, listResult);
-        // css cho Header cua Table
-        cssHeaderTable(table.getTableHeader());
-        //css cho rows cua table
-        cssDataTable();
+            addDataInTable(listTest, listResult);
+            // css cho Header cua Table
+            cssHeaderTable(table.getTableHeader());
+            //css cho rows cua table
+            cssDataTable();
 
-        // Tạo đối tượng JScrollPane và gán JTable vào để cuộn nếu cần
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(width, height - 100));
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        // Tạo JFrame và thêm JScrollPane vào giao diện
-        add(BorderLayout.CENTER, scrollPane);
-        table.addMouseListener(this);
+            // Tạo đối tượng JScrollPane và gán JTable vào để cuộn nếu cần
+            JScrollPane scrollPane = new JScrollPane(table);
+            scrollPane.setPreferredSize(new Dimension(width, height - 100));
+            scrollPane.setBorder(BorderFactory.createEmptyBorder());
+            // Tạo JFrame và thêm JScrollPane vào giao diện
+            add(BorderLayout.CENTER, scrollPane);
+        }
+
     }
 
     public void addDataInTable(ArrayList<Test> listTest, ArrayList<Result> listResult) {
@@ -165,8 +172,8 @@ public class ResultGUI extends JPanel implements MouseListener {
 
         }
 
-        TestDAL tDAL = new TestDAL();
-        listTest = tDAL.readListTest();
+        TestBLL tBLL = new TestBLL();
+        listTest = tBLL.getList();
         Iterator<Test> iterator1 = listTest.iterator();
 
         while (iterator1.hasNext()) {
@@ -178,74 +185,6 @@ public class ResultGUI extends JPanel implements MouseListener {
             } else {
                 iterator1.remove();
             }
-        }
-    }
-
-    @Override
-    public void mouseClicked(MouseEvent e) {
-        Object source = e.getSource();
-        if (source == table) {
-            int index = table.getSelectedRow();
-            if (index != -1) { // Kiểm tra trước khi lấy dữ liệu
-                TableModel model = table.getModel();
-                int testID = (int) model.getValueAt(index, 0);
-                JOptionPane.showMessageDialog(null, "Bạn còn 1 lượt thi lại, hoàn thành để xem đáp án đề này", "Xem đáp án - TestID: " + testID, JOptionPane.INFORMATION_MESSAGE);
-
-            }
-        }
-    }
-
-    @Override
-    public void mousePressed(MouseEvent e) {
-    }
-
-    @Override
-    public void mouseReleased(MouseEvent e) {
-    }
-
-    @Override
-    public void mouseEntered(MouseEvent e) {
-    }
-
-    @Override
-    public void mouseExited(MouseEvent e) {
-    }
-
-    public static void main(String[] args) {
-        ResultDAL rDAL = new ResultDAL();
-        ArrayList<Result> listResult = rDAL.readListResult();
-        String listTestCodeByUserID = "";
-        Iterator<Result> iterator = listResult.iterator();
-
-        while (iterator.hasNext()) {
-            Result u = iterator.next();
-//            if (u.getUserID() != HomeScreen.inforAccount.getId()) {
-            if (u.getUserID() != 3) {
-                iterator.remove();
-            } else {
-                listTestCodeByUserID += (u.getTestCode() + " ");
-                System.out.println(u.getRs_num());
-            }
-
-        }
-
-        TestDAL tDAL = new TestDAL();
-        ArrayList<Test> listTest = tDAL.readListTest();
-        Iterator<Test> iterator1 = listTest.iterator();
-
-        while (iterator1.hasNext()) {
-            Test u = iterator1.next();
-            if (listTestCodeByUserID.contains(u.getTestCode())) {
-                listTestCodeByUserID = listTestCodeByUserID.replace(u.getTestCode() + " ", "")
-                        .replace("  ", " ")
-                        .trim();
-            } else {
-                iterator1.remove();
-            }
-        }
-
-        for (Test t : listTest) {
-            System.out.println("TestID " + t.getTestID());
         }
     }
 

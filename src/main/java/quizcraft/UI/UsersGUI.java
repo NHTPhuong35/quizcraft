@@ -13,6 +13,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.File;
@@ -83,7 +84,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         JPanel east = new JPanel(new GridBagLayout());
         //Input + btn search
         input = new InputTypeText("Họ Tên, mã tài khoản", width / 3 + 30, 35, values.color_snow, values.color_thistle, Color.BLACK);
-        btn_Search = new CircleButton(37, "/images/search.png","", values.color_chinese_violet);
+        btn_Search = new CircleButton(37, "/images/search.png", "", values.color_chinese_violet);
         center.add(input);
         center.add(new JLabel("  "));
         center.add(btn_Search);
@@ -91,7 +92,6 @@ public class UsersGUI extends JPanel implements MouseListener {
         center.setOpaque(true);
 
         //btn import
-        
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0; // Cột 0
         gbc.gridy = 0; // Hàng 0
@@ -100,7 +100,6 @@ public class UsersGUI extends JPanel implements MouseListener {
         gbc.anchor = GridBagConstraints.CENTER; // Căn giữa
         gbc.fill = GridBagConstraints.NONE; // Không kéo giãn button
 
-        
         btn_Import = new JButton("Import");
         btn_Import.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
         btn_Import.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -113,8 +112,7 @@ public class UsersGUI extends JPanel implements MouseListener {
         wrapper.setOpaque(true);
         wrapper.add(BorderLayout.CENTER, center);
         wrapper.add(BorderLayout.EAST, east);
-        
-        
+
         //Table
         String[] columnNames = {"ID", "Họ tên", "Tên", "Email", "Vai trò"};
         tableModel = new DefaultTableModel();
@@ -130,6 +128,7 @@ public class UsersGUI extends JPanel implements MouseListener {
             }
 
         };
+        table.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         UserBLL userBLL = new UserBLL();
@@ -206,45 +205,6 @@ public class UsersGUI extends JPanel implements MouseListener {
 
     }
 
-    @Override
-    public void mouseClicked(MouseEvent e) {
-        Object source = e.getSource();
-        if (source == table) {
-            int index = table.getSelectedRow();
-            System.out.println(index);
-            if (index != -1) { // Kiểm tra trước khi lấy dữ liệu
-                TableModel model = table.getModel();
-                int userID = (int) model.getValueAt(index, 0);
-                int result = JOptionPane.showConfirmDialog(null, "Bạn muốn reset password tài khoản này?", "UserID: " + userID, JOptionPane.YES_NO_OPTION);
-                if (result == JOptionPane.YES_OPTION) {
-                    CustomerAlert c = new CustomerAlert("Thành công! \nĐã reset password về: 123", 1);
-                    HomeScreen.inforAccount.setPassword("123");
-                    UserBLL u = new UserBLL();
-                    u.update(HomeScreen.inforAccount);
-                }
-            }
-
-        } else if (source == btn_Search) {
-            String text = input.getText();
-            UserBLL userBLL = new UserBLL();
-            ArrayList<User> list = userBLL.getList();
-            if (!text.isEmpty()) {
-                Iterator<User> iterator = list.iterator();
-
-                while (iterator.hasNext()) {
-                    User u = iterator.next();
-                    if (!u.getFullName().toLowerCase().contains(text.toLowerCase()) && !String.valueOf(u.getId()).equals(text)) {
-                        iterator.remove();  // Xóa phần tử nếu không chứa chuỗi tìm kiếm
-                    }
-                }
-            }
-
-            addDataInTable(list);
-        } else if (source == btn_Import) {
-            showDialogImport();
-        }
-    }
-
     private void showDialogImport() {
         // Panel chứa nội dung
         JPanel panel = new JPanel();
@@ -260,13 +220,24 @@ public class UsersGUI extends JPanel implements MouseListener {
         label2.setFont(new Font("Arial", Font.PLAIN, 14));
 
         // Load hình ảnh
-        ImageIcon imageIcon = new ImageIcon("C:\\Users\\hp\\Pictures\\Screenshots\\Screenshot 2025-02-18 182810.png"); // Đường dẫn ảnh
+        ImageIcon imageIcon = new ImageIcon(getClass().getResource("/images/requireImport.png")); // Đường dẫn ảnh
         JLabel imageLabel = new JLabel(imageIcon);
+
+        // Nội dung văn bản
+        JLabel label3 = new JLabel("FULLNAME không được để trống, yêu cầu gồm họ và tên");
+        JLabel label4 = new JLabel("EMAIL không được để trống, yêu cầu đúng định dạng email, email không trùng");
+        JLabel label5 = new JLabel("PASSWORD không được để trống, yêu cầu 5 đến 10 ký tự, chứa ít nhất 1 chữ số và 1 ký tự đặc biệt");
+
+        label1.setFont(new Font("Arial", Font.PLAIN, 14));
+        label2.setFont(new Font("Arial", Font.PLAIN, 14));
 
         // Căn chỉnh văn bản và hình ảnh
         label1.setAlignmentX(Component.LEFT_ALIGNMENT);
         label2.setAlignmentX(Component.LEFT_ALIGNMENT);
         imageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        label3.setAlignmentX(Component.LEFT_ALIGNMENT);
+        label4.setAlignmentX(Component.LEFT_ALIGNMENT);
+        label5.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // Thêm vào panel
         panel.add(label1);
@@ -274,6 +245,12 @@ public class UsersGUI extends JPanel implements MouseListener {
         panel.add(label2);
         panel.add(Box.createVerticalStrut(10)); // Khoảng cách giữa text và ảnh
         panel.add(imageLabel);
+        panel.add(Box.createVerticalStrut(10)); // Khoảng cách giữa text và ảnh
+        panel.add(label3);
+        panel.add(Box.createVerticalStrut(8)); // Khoảng cách nhỏ
+        panel.add(label4);
+        panel.add(Box.createVerticalStrut(8)); // Khoảng cách nhỏ
+        panel.add(label5);
 
         // Hiển thị hộp thoại YES/NO
         int result = JOptionPane.showConfirmDialog(
@@ -301,24 +278,48 @@ public class UsersGUI extends JPanel implements MouseListener {
                     return;
                 }
                 ArrayList<User> list = importExcel(selectedFile);
-                ArrayList<String> emailDuplicate = new ArrayList<>();
+                ArrayList<String> passwordRegex = new ArrayList<>();
+                ArrayList<String> fullnameRegex = new ArrayList<>();
+                ArrayList<String> emailRegex = new ArrayList<>();
                 Iterator<User> iterator = list.iterator();
                 UserBLL uBLL = new UserBLL();
-                        
+
                 while (iterator.hasNext()) {
                     User u = iterator.next();
-                    if(uBLL.search(u.getEmail()) != null){
-                        emailDuplicate.add(u.getEmail());
+                    if (u.getFullName().isBlank() || u.getEmail().isBlank() || u.getPassword().isBlank()) {
                         iterator.remove();
+                        continue;
+                    }
+                    if (!uBLL.checkFullName(u.getFullName())) {
+                        fullnameRegex.add(u.getFullName());
+                        iterator.remove();
+                        continue;
+                    }
+                    if (!uBLL.checkEmail(u.getEmail())) {
+                        emailRegex.add(u.getEmail());
+                        iterator.remove();
+                        continue;
+                    }
+                    if (!uBLL.checkPassword(u.getPassword())) {
+                        passwordRegex.add(u.getPassword());
+                        iterator.remove();
+                        continue;
+                    }
+                    if (uBLL.search(u.getEmail()) != null) {
+                        emailRegex.add(u.getEmail());
+                        iterator.remove();
+                        continue;
                     }
                 }
-                for(User u : list){
+                for (User u : list) {
                     uBLL.add(u);
                 }
                 addDataInTable(uBLL.getList());
                 CustomerAlert c = new CustomerAlert("Import thành công", 1);
-                if (!emailDuplicate.isEmpty()) showDuplicateEmailsDialog(emailDuplicate);
-                
+                if (!emailRegex.isEmpty() || !fullnameRegex.isEmpty() || !passwordRegex.isEmpty()) {
+                    showInValidUserDialog(emailRegex, fullnameRegex, passwordRegex);
+                }
+
             }
         }
     }
@@ -338,11 +339,21 @@ public class UsersGUI extends JPanel implements MouseListener {
                 }
 
                 String fullName = getCellValue(row.getCell(0));
-                String name = getCellValue(row.getCell(1));
-                String email = getCellValue(row.getCell(2));
-                String password = getCellValue(row.getCell(3));
+                String email = getCellValue(row.getCell(1));
+                String[] arr_fullname = fullName.split(" ");
+                String name = arr_fullname[arr_fullname.length - 1];
+                String password = getCellValue(row.getCell(2));
 
-                userList.add(new User(1, name, fullName,  email, password, 0));
+                boolean flag = true;
+                for (User u : userList) {
+                    if (u.getEmail().equals(email)) {
+                        flag = false;
+                    }
+                }
+                if (flag) {
+                    userList.add(new User(1, name, fullName, email, password, 0));
+                }
+
             }
 
         } catch (IOException e) {
@@ -365,27 +376,50 @@ public class UsersGUI extends JPanel implements MouseListener {
                 "";
         };
     }
-    
-    public static void showDuplicateEmailsDialog(ArrayList<String> duplicateEmails) {
+
+    public static void showInValidUserDialog(ArrayList<String> email, ArrayList<String> fullname, ArrayList<String> password) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBackground(new Color(230, 230, 230)); // Màu xám nhạt
         panel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
 
         // Nội dung văn bản
-        JLabel label1 = new JLabel("Dưới đây là email của các tài khoản bị import thất bại do email đã tồn tại");
+        JLabel label1 = new JLabel("Dưới đây là fullname, email, password không hợp lệ!");
         label1.setFont(new Font("Arial", Font.PLAIN, 14));
-        
-        JList<String> emailList = new JList<>(duplicateEmails.toArray(new String[0]));
-        JScrollPane scrollPane = new JScrollPane(emailList);
-        emailList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        //fullname
+        JList<String> fullnameList = new JList<>(fullname.toArray(new String[0]));
+        JScrollPane scrollPane1 = new JScrollPane(fullnameList);
+        fullnameList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         // Căn chỉnh văn bản và hình ảnh
         label1.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // Thêm vào panel
         panel.add(label1);
         panel.add(Box.createVerticalStrut(10)); // Khoảng cách nhỏ
-        panel.add(scrollPane);
+        panel.add(scrollPane1);
+
+        //email
+        JList<String> emailList = new JList<>(email.toArray(new String[0]));
+        JScrollPane scrollPane2 = new JScrollPane(emailList);
+        emailList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        // Căn chỉnh văn bản và hình ảnh
+        label1.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Thêm vào panel
+        panel.add(Box.createVerticalStrut(10)); // Khoảng cách nhỏ
+        panel.add(scrollPane2);
+
+        //password
+        JList<String> passwordList = new JList<>(password.toArray(new String[0]));
+        JScrollPane scrollPane3 = new JScrollPane(passwordList);
+        emailList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        // Căn chỉnh văn bản và hình ảnh
+        label1.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Thêm vào panel
+        panel.add(Box.createVerticalStrut(10)); // Khoảng cách nhỏ
+        panel.add(scrollPane3);
 
         // Hiển thị hộp thoại YES/NO
         int result = JOptionPane.showConfirmDialog(
@@ -398,10 +432,49 @@ public class UsersGUI extends JPanel implements MouseListener {
 
         // Xử lý kết quả
         if (result == JOptionPane.YES_OPTION) {
-            
+
         }
     }
-    
+
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        Object source = e.getSource();
+        if (source == table) {
+            int index = table.getSelectedRow();
+            System.out.println(index);
+            if (index != -1) { // Kiểm tra trước khi lấy dữ liệu
+                TableModel model = table.getModel();
+                int userID = (int) model.getValueAt(index, 0);
+                int result = JOptionPane.showConfirmDialog(null, "Bạn muốn reset password tài khoản này?", "UserID: " + userID, JOptionPane.YES_NO_OPTION);
+                if (result == JOptionPane.YES_OPTION) {
+                    CustomerAlert c = new CustomerAlert("Thành công! \nĐã reset password về: reset1!", 1);
+                    UserBLL uBLL = new UserBLL();
+                    User u = uBLL.search((String) model.getValueAt(index, 3));
+                    u.setPassword(uBLL.hashSHA256("reset1!"));
+                    uBLL.update(u);
+                }
+            }
+
+        } else if (source == btn_Search) {
+            String text = input.getText().trim();
+            UserBLL userBLL = new UserBLL();
+            ArrayList<User> list = userBLL.getList();
+            if (!text.isEmpty()) {
+                Iterator<User> iterator = list.iterator();
+
+                while (iterator.hasNext()) {
+                    User u = iterator.next();
+                    if (!u.getFullName().toLowerCase().contains(text.toLowerCase()) && !String.valueOf(u.getId()).equals(text)) {
+                        iterator.remove();  // Xóa phần tử nếu không chứa chuỗi tìm kiếm
+                    }
+                }
+            }
+
+            addDataInTable(list);
+        } else if (source == btn_Import) {
+            showDialogImport();
+        }
+    }
 
     @Override
     public void mousePressed(MouseEvent e) {

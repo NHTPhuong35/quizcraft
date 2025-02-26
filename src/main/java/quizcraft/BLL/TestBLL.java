@@ -5,10 +5,15 @@
 package quizcraft.BLL;
 
 import java.sql.Date;
+import java.util.ArrayList;
 import quizcraft.DAL.TestDAL;
 
 public class TestBLL {
-
+    private ArrayList<Test> list;
+    public TestBLL(){
+        TestDAL tDAL = new TestDAL();
+        list = tDAL.readListTest();
+    }
     public void creatTest(Test test, String tpIDS) {
         TestDAL dal = new TestDAL();
         String[] tpIDArray = tpIDS.split(",");
@@ -49,5 +54,9 @@ public class TestBLL {
         int id = bll.getCreateID();
         Test t1 = new Test(id, "Bài kiểm tra Toán 2025", 10, 2, 1, 0, 3, Date.valueOf("2025-02-20"), 1);
         bll.creatTest(t1, "1,2");
+    }
+    
+    public ArrayList<Test> getList(){
+        return list;
     }
 }
