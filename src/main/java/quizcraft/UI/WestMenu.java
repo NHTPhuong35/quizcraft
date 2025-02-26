@@ -120,7 +120,7 @@ public class WestMenu extends JPanel {
 
     // Hiệu ứng animation di chuyển JP_rectangle
     private void animateRectangle(int targetY) {
-        Timer timer = new Timer(10, null);
+        Timer timer = new Timer(5, null);
         timer.addActionListener(e -> {
             if (rectangleY < targetY) {
                 rectangleY += 5; // Dịch chuyển xuống
@@ -133,8 +133,9 @@ public class WestMenu extends JPanel {
                     rectangleY = targetY;
                 }
             } else {
-                isAnimate = !isAnimate;
+                
                 timer.stop(); // Dừng khi đạt vị trí mong muốn
+                isAnimate = !isAnimate;
             }
             JP_rectangle.setBounds(width - 5, rectangleY, 5, 40);
             repaint();

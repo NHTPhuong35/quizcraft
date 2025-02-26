@@ -71,9 +71,8 @@ public class TopicGUI extends JPanel implements MouseListener {
         center.add(btn_Search);
         center.setBackground(values.color_light_snow);
         center.setOpaque(true);
-        
+
         //btn import
-        
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0; // Cột 0
         gbc.gridy = 0; // Hàng 0
@@ -82,7 +81,6 @@ public class TopicGUI extends JPanel implements MouseListener {
         gbc.anchor = GridBagConstraints.CENTER; // Căn giữa
         gbc.fill = GridBagConstraints.NONE; // Không kéo giãn button
 
-        
         btn_ImportQuestion = new JButton("Import");
         btn_ImportQuestion.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
         btn_ImportQuestion.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -301,8 +299,22 @@ public class TopicGUI extends JPanel implements MouseListener {
 
                 TreeNodeData data = (selectedNode != null) ? (TreeNodeData) selectedNode.getUserObject() : null;
                 TopicBLL tBLL = new TopicBLL();
+                String name = textField.getText().trim();
+                if (name.isBlank()) {
+                    CustomerAlert c = new CustomerAlert("Tạo thất bại! Tên chủ đề Không được để trống!", 2);
+                    return;
+                }
+
+                ArrayList<Topic> listByParentID = tBLL.getTopicsByParent((data != null) ? data.tpID : 0);
+                for (Topic t : listByParentID) {
+                    if (t.getTpTitle().equalsIgnoreCase(name));
+                    {
+                        CustomerAlert c = new CustomerAlert("Tạo thất bại! Tên chủ đề đã tồn tại cùng cấp!", 2);
+                        return;
+                    }
+                }
                 int tpID = tBLL.createTpID();
-                Topic t = new Topic(tpID, textField.getText(), (data != null) ? data.tpID : 0);
+                Topic t = new Topic(tpID, name, (data != null) ? data.tpID : 0);
 
                 tBLL.add(t);
                 DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
@@ -449,7 +461,9 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         if (flag) {
             if (filteredQuestions.isEmpty()) {
-                wrapper_result.add(new JLabel("Không có kết quả phù hợp"));
+                JLabel l = new JLabel("Không có kết quả phù hợp",JLabel.CENTER);l
+                        .setBorder(new EmptyBorder(20,5,0,0));
+                wrapper_result.add(l);
             } else {
                 for (int i = 0; i < filteredQuestions.size(); i++) {
                     Question q = filteredQuestions.get(i);
@@ -472,13 +486,13 @@ public class TopicGUI extends JPanel implements MouseListener {
 //                panel.setLayout(new FlowLayout()); // Đặt layout để JLabel hiển thị đúng
 //                panel.add(new JLabel("Kết quả tìm kiếm"));
 //
-                treeScrollPane.setViewportView(searchQuestion(inputSearch.getText(), (String) searchBy.getSelectedItem()));
+                treeScrollPane.setViewportView(searchQuestion(inputSearch.getText().trim(), (String) searchBy.getSelectedItem()));
             } else { // Hiện lại cây
                 treeScrollPane.setViewportView(tree);
             }
             treeScrollPane.validate();
             treeScrollPane.repaint();
-        }else if(source == btn_ImportQuestion){
+        } else if (source == btn_ImportQuestion) {
             CustomerAlert c = new CustomerAlert("Import excel câu hỏi", 4);
         }
     }
