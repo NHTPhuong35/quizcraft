@@ -4,19 +4,15 @@
  */
 package quizcraft.DAL;
 
-import java.sql.Connection;
+import quizcraft.BLL.Answer;
+import quizcraft.BLL.Question;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.HashMap;
 
-/**
- *
- * @author ADMIN
- */
 public class QuestionDAL extends ConnectDatabase {
 
     public QuestionDAL() {
@@ -110,7 +106,6 @@ public class QuestionDAL extends ConnectDatabase {
         return generatedQID;
     }
 
-
     public boolean addAnswer(int qID, Answer answer) {
         String query = "INSERT INTO answers (qID, awContent, awPictures, isRight, awStatus) VALUES (?, ?, ?, ?, ?)";
         try {
@@ -127,7 +122,6 @@ public class QuestionDAL extends ConnectDatabase {
         }
         return false;
     }
-
 
     public boolean updateQuestion(Question question) {
         boolean result = false;
@@ -174,18 +168,18 @@ public class QuestionDAL extends ConnectDatabase {
             e.printStackTrace();
         }
     }
-    
+
     // đã set trong sql xoá 1 câu hỏi sẽ xoá luôn các câu trả lời
     public boolean deleteQuestion(int qID) {
         try {
-            connect(); 
+            connect();
             String query = "DELETE FROM questions WHERE qID = ?";
             PreparedStatement ps = super.getConnection().prepareStatement(query);
             ps.setInt(1, qID);
 
             int affectedRows = ps.executeUpdate();
             disconnect(); // Đóng kết nối
-            
+
             return affectedRows > 0; // Trả về true nếu xóa thành công
         } catch (SQLException e) {
             e.printStackTrace();
@@ -225,10 +219,108 @@ public class QuestionDAL extends ConnectDatabase {
     }
 
 
+    public ArrayList<Question> getAllQuestion(int tpID) {
+        ArrayList<Question> list = new ArrayList<>();
+        try {
+            connect();
+            String sql = "WITH RECURSIVE TopicHierarchy AS ("
+                    + " SELECT tpID FROM topics WHERE tpID = " + tpID
+                    + " UNION ALL "
+                    + " SELECT t.tpID FROM topics t "
+                    + " INNER JOIN TopicHierarchy th ON t.tpParent = th.tpID "
+                    + ") "
+                    + "SELECT q.qID, q.qContent, q.qPictures, q.qTopicID, q.qLevel, q.qStatus, "
+                    + " a.awID, a.awContent, a.awPictures, a.isRight "
+                    + "FROM questions q "
+                    + "LEFT JOIN answers a ON q.qID = a.qID "
+                    + "WHERE q.qTopicID IN (SELECT tpID FROM TopicHierarchy) AND q.qStatus = 1 "
+                    + "ORDER BY q.qID, a.awID;";
+
+            ResultSet rs = executeQuery(sql);
+            HashMap<Integer, Question> questionMap = new HashMap<>();
+
+            while (rs.next()) {
+                int qID = rs.getInt("qID");
+
+                Question question = questionMap.get(qID);
+                if (question == null) {
+                    question = new Question(
+                            qID,
+                            rs.getString("qContent"),
+                            rs.getString("qPictures"),
+                            rs.getInt("qTopicID"),
+                            rs.getString("qLevel"),
+                            rs.getInt("qStatus"),
+                            new ArrayList<>()
+                    );
+                    questionMap.put(qID, question);
+                    list.add(question);
+                }
+
+                int awID = rs.getInt("awID");
+                if (!rs.wasNull()) {
+                    Answer answer = new Answer(
+                            awID,
+                            rs.getString("awContent"),
+                            rs.getString("awPictures"),
+                            rs.getInt("isRight")
+                    );
+                    question.getAwList().add(answer);
+                }
+            }
+            disconnect();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public Question getQuestionAnsById(int questionId) {
+        String sql = "SELECT q.qID, q.qContent, q.qPictures, q.qTopicID, q.qLevel, q.qStatus, "
+                + "a.awID, a.awContent, a.awPictures, a.isRight "
+                + "FROM questions q "
+                + "LEFT JOIN answers a ON q.qID = a.qID "
+                + "WHERE q.qID = " + questionId + " "
+                + "ORDER BY a.awID";
+
+        Question question = null;
+        ArrayList<Answer> answersList = new ArrayList<>();
+
+        try {  
+            connect();
+            ResultSet rs = executeQuery(sql);
+            while (rs.next()) {
+                if (question == null) {
+                    int qID = rs.getInt("qID");
+                    String qContent = rs.getString("qContent");
+                    String qPictures = rs.getString("qPictures");
+                    int qTopicID = rs.getInt("qTopicID");
+                    String qLevel = rs.getString("qLevel");
+                    int qStatus = rs.getInt("qStatus");
+
+                    question = new Question(qID, qContent, qPictures, qTopicID, qLevel, qStatus, answersList);
+                }
+
+                int awID = rs.getInt("awID");
+                if (!rs.wasNull()) { 
+                    String awContent = rs.getString("awContent");
+                    String awPictures = rs.getString("awPictures");
+                    int isRight = rs.getInt("isRight");
+
+                    answersList.add(new Answer(awID, awContent, awPictures, isRight));
+                }
+            }
+            disconnect();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return question;
+    }
 
     public static void main(String[] args) {
         QuestionDAL q = new QuestionDAL();
-        
+
         // Tạo danh sách đáp án
         ArrayList<Answer> awList = new ArrayList<>();
         awList.add(new Answer( "hungry2", "null", 0, 1));  // ID sẽ tự tạo

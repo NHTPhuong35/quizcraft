@@ -2,13 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package quizcraft.DAL;
+package quizcraft.BLL;
 
 /**
  *
  * @author ADMIN
  */
 public class Answer {
+
     private int awID;
     private int qID;
     private String awContent, awPictures;
@@ -34,6 +35,12 @@ public class Answer {
         this.awStatus = awStatus;
     }
 
+    public Answer(int awID, String awContent, String awPictures, int isRight) {
+        this.awID = awID;
+        this.awContent = awContent;
+        this.awPictures = awPictures;
+        this.isRight = isRight;
+    }
 
     public int getAwID() {
         return awID;
@@ -72,9 +79,9 @@ public class Answer {
     }
 
     public void setIsRight(int isRight) {
-        this.isRight = isRight;  
+        this.isRight = isRight;
     }
- 
+
     public int getAwStatus() {
         return awStatus;
     }
@@ -87,7 +94,5 @@ public class Answer {
     public String toString() {
         return "Answer{" + "awID=" + awID + ", qID=" + qID + ", awContent=" + awContent + ", awPictures=" + awPictures + ", isRight=" + isRight + ", awStatus=" + awStatus + '}';
     }
-    
-    
-    
+
 }

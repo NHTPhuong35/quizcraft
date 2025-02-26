@@ -33,8 +33,8 @@ import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import quizcraft.DAL.Answer;
-import quizcraft.DAL.Question;
+import quizcraft.BLL.Answer;
+import quizcraft.BLL.Question;
 
 /**
  *

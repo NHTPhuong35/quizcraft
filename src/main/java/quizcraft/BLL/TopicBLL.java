@@ -5,14 +5,11 @@
 package quizcraft.BLL;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import quizcraft.DAL.TopicDAL;
-import quizcraft.DAL.UserDAL;
 import java.util.HashMap;
-
-/**
- *
- * @author hp
- */
+import java.util.List;
+import java.util.Map;
 
 
 
@@ -35,8 +32,8 @@ public class TopicBLL {
     private void buildTopicByParent() {
         topicByParent.clear();
         for (Topic topic : listTopic) {
-            int parentId = topic.getTpParent();
-            topicByParent.computeIfAbsent(parentId, k -> new ArrayList<>()).add(topic);
+            Integer parentId = topic.getTpParent();
+            topicByParent.computeIfAbsent(parentId==null?0:parentId, k -> new ArrayList<>()).add(topic);
         }
     }
 
@@ -53,6 +50,40 @@ public class TopicBLL {
 
     public ArrayList<Topic> getTopicsByParent(int parentId) {
         return topicByParent.getOrDefault(parentId, new ArrayList<>());
+    }
+    
+    public int createTpID(){
+        int max = 0;
+        for(Topic t: listTopic){
+            if (max < t.getTpID()) max = t.getTpID();
+        }
+        return max + 1;
+    }
+    
+    public Map<Integer, List<Topic>> getTopicHierarchy() {
+        TopicDAL dal = new TopicDAL();
+        List<Topic> topics = dal.getTopics();
+        Map<Integer, List<Topic>> hierarchy = new HashMap<>();
+
+        for (Topic topic : topics) {
+            hierarchy.computeIfAbsent(topic.getTpParent(), k -> new ArrayList<>()).add(topic);
+        }
+
+        return hierarchy;
+    }
+
+    private static void printHierarchy(Topic topic, Map<Integer, List<Topic>> topicHierarchy, int level) {
+        List<Topic> children = topicHierarchy.getOrDefault(topic.getTpID(), new ArrayList<>());
+        children.sort(Comparator.comparing(Topic::getTpTitle)); 
+
+        for (Topic child : children) {
+            printHierarchy(child, topicHierarchy, level + 1);
+        }
+    }
+    
+    public void add(Topic u){
+        TopicDAL n = new TopicDAL();
+        n.add(u);
     }
 }
 
