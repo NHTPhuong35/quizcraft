@@ -21,11 +21,12 @@ public class WestMenu extends JPanel {
     private JLabel[] JL_chucnangs; // Mảng lưu các JLabel chức năng
     private Color colorDefault = values.color_thistle; // Màu mặc định
     private Color colorSelected = values.color_violet; // Màu khi được chọn
+    private boolean isAnimate = false;
 
     public WestMenu(int w, int h) {
         width = w;
         height = h;
-        
+
         if (HomeScreen.inforAccount.getIsAdmin() == 1) {
             listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Người dùng", "Thống kê"};
         } else {
@@ -92,9 +93,12 @@ public class WestMenu extends JPanel {
             JL_chucnangs[i].addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
-                    animateRectangle(index * 50 + 5);
-                    highlightSelected(index);
-                    handleItemSelected(listChucNang[index]);
+                    if (!isAnimate) {
+                        isAnimate = !isAnimate;
+                        animateRectangle(index * 50 + 5);
+                        highlightSelected(index);
+                        handleItemSelected(listChucNang[index]);
+                    }
                 }
             });
 
@@ -129,6 +133,7 @@ public class WestMenu extends JPanel {
                     rectangleY = targetY;
                 }
             } else {
+                isAnimate = !isAnimate;
                 timer.stop(); // Dừng khi đạt vị trí mong muốn
             }
             JP_rectangle.setBounds(width - 5, rectangleY, 5, 40);
@@ -158,7 +163,7 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new UsersGUI(w, h));
                 break;
             case "Đề thi":
-                CenterHome.setCenterContent(new CreateExam(w,h));
+                CenterHome.setCenterContent(new CreateExam(w, h));
                 break;
             case "Câu hỏi":
                 CenterHome.setCenterContent(new JPanel());
