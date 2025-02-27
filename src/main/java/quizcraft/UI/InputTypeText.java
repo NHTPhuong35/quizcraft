@@ -46,7 +46,7 @@ public class InputTypeText extends CustomInput {
         }
 
         public String getText() {
-            return textField.getText();
+            return textField.getText().trim();
         }
         
         public void setText(String s){
