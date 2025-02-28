@@ -7,10 +7,8 @@ D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\ExamBLL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\CustomInput.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ResultGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\Main.java
-D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\CreateExam.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\User.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\CenterHome.java
-D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\MultiSelectTopic.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\QuestionBLL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Topic.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\TestDAL.java
@@ -26,7 +24,6 @@ D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\QuestionDAL.j
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\InputTypeText.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ShowExamGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\TopicGUI.java
-D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\QuestionPanel.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\TopicDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\InputTypePassword.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Result.java
@@ -34,8 +31,10 @@ D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\UserDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\ResultDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Question.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\UserBLL.java
+D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ExamGUI.java
+D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\NewClass.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\values.java
-D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\QuestionGUI.java
+D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\AddExamGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ExportExam.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\TopicBLL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\EditStatusGUI.java

@@ -87,7 +87,7 @@ public class HomeScreen extends JFrame implements MouseListener {
         setResizable(false);
         setLocationRelativeTo(null);
         setVisible(true);
-        CenterHome.setCenterContent(new CreateExam(center.getWidth(),center.getHeight()));
+        CenterHome.setCenterContent(new ExamGUI(center.getWidth(),center.getHeight()));
     }
 
     private JPanel northMenu() {
