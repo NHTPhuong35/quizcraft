@@ -6,24 +6,28 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.util.ArrayList;
+import java.util.Collections;
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.JTree;
+import javax.swing.border.EmptyBorder;
 import quizcraft.BLL.Question;
 import quizcraft.BLL.QuestionBLL;
 import quizcraft.BLL.Topic;
 import quizcraft.BLL.TopicBLL;
 
-
-public class TopicGUI extends JPanel {
+public class TopicGUI extends JPanel implements MouseListener {
 
     private int width, height;
     private JTree tree;
@@ -34,8 +38,9 @@ public class TopicGUI extends JPanel {
     private DefaultMutableTreeNode invisibleRoot;
     private InputTypeText inputSearch;
     private CircleButton btn_Search;
-    private JButton btn_Import;
     private JScrollPane treeScrollPane;
+    private JComboBox<String> searchBy;
+    private JButton btn_ImportQuestion;
 
     private QuestionBLL qBLL;
 
@@ -49,23 +54,27 @@ public class TopicGUI extends JPanel {
         setPreferredSize(new Dimension(width, height));
         setBackground(values.color_light_snow);
         setOpaque(true);
-        
-        
+
         //JPanel north
         JPanel wrapper = new JPanel(new BorderLayout(0, 0));
         JPanel center = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         JPanel east = new JPanel(new GridBagLayout());
         //Input + btn search
-        inputSearch = new InputTypeText("Tên câu hỏi, Mã câu hỏi, Chủ đề", width / 3 + 30, 35, values.color_snow, values.color_thistle, Color.BLACK);
-        btn_Search = new CircleButton(37, "/images/search.png","", values.color_chinese_violet);
+        inputSearch = new InputTypeText("Tìm theo loại đã chọn", width / 3 + 30, 35, values.color_snow, values.color_thistle, Color.BLACK);
+        btn_Search = new CircleButton(37, "/images/search.png", "", values.color_chinese_violet);
+        btn_Search.addMouseListener(this);
+        String[] type = {"Tên câu hỏi", "Tên chủ đề", "Mã câu hỏi"};
+        searchBy = new JComboBox<>(type);
+
         center.add(inputSearch);
+        center.add(new JLabel("  "));
+        center.add(searchBy);
         center.add(new JLabel("  "));
         center.add(btn_Search);
         center.setBackground(values.color_light_snow);
         center.setOpaque(true);
 
         //btn import
-        
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0; // Cột 0
         gbc.gridy = 0; // Hàng 0
@@ -74,11 +83,11 @@ public class TopicGUI extends JPanel {
         gbc.anchor = GridBagConstraints.CENTER; // Căn giữa
         gbc.fill = GridBagConstraints.NONE; // Không kéo giãn button
 
-        
-        btn_Import = new JButton("Import");
-        btn_Import.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
-        btn_Import.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        east.add(btn_Import, gbc);
+        btn_ImportQuestion = new JButton("Import");
+        btn_ImportQuestion.setIcon(values.resizeImage(getClass().getResource("/images/import.png"), 20, 20));
+        btn_ImportQuestion.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn_ImportQuestion.addMouseListener(this);
+        east.add(btn_ImportQuestion, gbc);
         east.setBackground(values.color_light_snow);
         east.setOpaque(true);
 
@@ -126,7 +135,7 @@ public class TopicGUI extends JPanel {
                         if (userObject instanceof TreeNodeData) {
                             TreeNodeData nodeData = (TreeNodeData) userObject;
                             if (!nodeData.isFolder) {
-                                updateRightPanel(nodeData); // Cập nhật nội dung bên phải
+                                updateRightPanel(nodeData.id); // Cập nhật nội dung bên phải
                             }
                         }
                     }
@@ -150,13 +159,13 @@ public class TopicGUI extends JPanel {
 
         // Bọc JTree trong JScrollPane
         treeScrollPane = new JScrollPane(tree);
-        treeScrollPane.setBorder(null);
+        treeScrollPane.setBorder(new EmptyBorder(5, 0, 5, 0));
         treeScrollPane.setPreferredSize(new Dimension(width / 3, height));
 
         // Tạo JPanel bên phải (hiển thị nội dung)
         rightPanel = new JPanel();
         rightPanel.setLayout(new BorderLayout());
-        JLabel defaultLabel = new JLabel("Chọn một tập tin để xem nội dung", SwingConstants.CENTER);
+        JLabel defaultLabel = new JLabel("Chọn câu hỏi để xem chi tiết", SwingConstants.CENTER);
         rightPanel.add(defaultLabel, BorderLayout.CENTER);
 
         // Bọc JPanel trong JScrollPane
@@ -169,24 +178,24 @@ public class TopicGUI extends JPanel {
         splitPane.setPreferredSize(new Dimension(width, height));
         splitPane.setDividerLocation(250); // Đặt vị trí chia (JTree chiếm 250px)
         splitPane.setResizeWeight(0.3); // JTree chiếm 30% giao diện
-        
-        setLayout(new BorderLayout(10,10));
-        add(BorderLayout.NORTH,wrapper);
-        add(BorderLayout.CENTER,splitPane);
+
+        setLayout(new BorderLayout(10, 10));
+        add(BorderLayout.NORTH, wrapper);
+        add(BorderLayout.CENTER, splitPane);
     }
 
     //Gắn hiển thị chi tiết câu hỏi ở hàm này
-    private void updateRightPanel(TreeNodeData nodeData) {
+    private void updateRightPanel(int qID) {
         int w = rightPanel.getWidth();
         int h = rightPanel.getHeight();
         //Mã câu hỏi: nodeData.name
         rightPanel.removeAll(); // Xóa nội dung cũ
-//        JLabel fileLabel = new JLabel("Mã câu hỏi: " + nodeData.toString(), SwingConstants.CENTER);
 
-        QuestionPanel questionDetails = new QuestionPanel();
-        questionDetails.setQuestionID(nodeData.id);
+        Question q = qBLL.searchQuestionByQuestionID(qID);
         
-        Question q = qBLL.searchQuestionByQuestionID(nodeData.id);
+        QuestionPanel questionDetails = new QuestionPanel(q);
+        questionDetails.setQuestionID(qID);
+             
         if(q != null){
             questionDetails.setDataQuestion(q);
         }
@@ -198,7 +207,7 @@ public class TopicGUI extends JPanel {
 
     private void createTreeQuestion(int topicID, DefaultMutableTreeNode parent) {
         QuestionBLL qBLL = new QuestionBLL();
-        ArrayList<Question> list = qBLL.searchByTopicID(topicID);
+        ArrayList<Question> list = qBLL.searchQuestionsByTopicID(topicID);
         if (list.isEmpty()) {
             return;
         }
@@ -289,28 +298,6 @@ public class TopicGUI extends JPanel {
         popupMenu.show(tree, evt.getX(), evt.getY());
     }
 
-//    private void createNode(int id, String nodeName, String type) {
-//        if (selectedNode == null) {
-//            return;
-//        }
-//
-//        boolean isFolder = type.equals("Thư mục");
-//        
-//        if (isFolder) {
-//            DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(nodeName,id, , true));
-//            selectedNode.add(newNode);
-//        } else {
-//            DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(id, nodeName, false));
-//            selectedNode.add(newNode);
-//        }
-//
-//        // Cập nhật lại cây
-//        ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
-//    }
-
-//    private void showInputDialog() {
-//        JDialog dialog = new JDialog((Frame) null, "Nhập tên thư mục", true);
-//=======
     private void createTopic() {
         JDialog dialog = new JDialog((Frame) null, "Nhập tên chủ đề mới", true);
         dialog.setLayout(new BorderLayout());
@@ -321,7 +308,6 @@ public class TopicGUI extends JPanel {
         JButton cancelButton = new JButton("Hủy");
 
         JPanel inputPanel = new JPanel();
-//        inputPanel.add(new JLabel("Tên thư mục" + ":"));
         inputPanel.add(new JLabel("Tên "));
 
         inputPanel.add(textField);
@@ -330,30 +316,30 @@ public class TopicGUI extends JPanel {
         buttonPanel.add(confirmButton);
         buttonPanel.add(cancelButton);
 
-//        confirmButton.addActionListener(e -> {
-//            if (textField.getText().trim().equals("")) {
-//                JOptionPane.showMessageDialog(null,"Tên topic không được để trống", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
-//            }
-//            TreeNodeData parentData = (TreeNodeData) selectedNode.getUserObject();         
-//            Topic t = new Topic(0, textField.getText(), parentData.id, 1);
-//            
-//            //Gọi hàm thêm topic
-////            int tpID = tBLL.addTopic(t);
-//            
-//            dialog.dispose();
-//            
-//            createNode(1, textField.getText(),"Thư mục");
-
         confirmButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 dialog.dispose();
-                
 
                 TreeNodeData data = (selectedNode != null) ? (TreeNodeData) selectedNode.getUserObject() : null;
                 TopicBLL tBLL = new TopicBLL();
+                String name = textField.getText().trim();
+                if (name.isBlank()) {
+                    CustomerAlert c = new CustomerAlert("Tạo thất bại! Tên chủ đề Không được để trống!", 2);
+                    return;
+                }
+
+                ArrayList<Topic> listByParentID = tBLL.getTopicsByParent((data != null) ? data.id : 0);
+                for (Topic t : listByParentID) {
+                    if (t.getTpTitle().equalsIgnoreCase(name))
+                    {
+                        CustomerAlert c = new CustomerAlert("Tạo thất bại! Tên chủ đề đã tồn tại cùng cấp!", 2);
+                        return;
+                    }
+                }
                 int tpID = tBLL.createTpID();
-                Topic t = new Topic(tpID, textField.getText(), (data != null) ? data.id : 0);
+
+                Topic t = new Topic(tpID, name, (data != null) ? data.id : 0);
 
                 tBLL.add(t);
                 DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
@@ -383,20 +369,6 @@ public class TopicGUI extends JPanel {
         dialog.setVisible(true);
     }
 
-//    private void createQuestion() {
-//        int questiionID = 0;
-//        CustomerAlert c = new CustomerAlert("Gắn hàm tạo câu hỏi ở đây!", 4);
-//        selectedNode = (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
-//        TreeNodeData data = (TreeNodeData) selectedNode.getUserObject();
-//        //từ data lấy ra tpID để tạo Question
-//        System.out.println("tpID: " + data.tpID + " ,tpParent: " + data.tpParent);
-//        //gắn đoạn mã hiện JPanel để tạo câu hỏi
-//        
-//
-//        //Nếu mà người dùng đồng ý tạo thì gắn đoạn mã dưới đây để hiện câu hỏi đã tạo lên giao diện nữa nha, nếu không gắn là nó lưu xuống database mà không cập nhật giao diện á
-//        
-//    }
-
     public void createQuestion(ArrayList<Question> questions) {      
         if (!questions.isEmpty()) {
             // Sau khi có danh sách câu hỏi, tạo node
@@ -416,7 +388,159 @@ public class TopicGUI extends JPanel {
         }
     }
 
-    //design cách hiển thị từng node
+    private JPanel componentQuestionResult(int number, String title, String path, String inputsearch, String type) {
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(Color.WHITE);
+        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
+        wrapper.setBorder(new EmptyBorder(5, 0, 5, 0));
+        wrapper.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        wrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+
+        JPanel panel = new JPanel(new BorderLayout());
+
+        // Tạo màu tím cho phần khớp
+        String highlightColor = "<span style='color: white; background-color: purple;'>";
+        String closeTag = "</span>";
+
+        // Xử lý tô màu phần khớp
+        String numberText = String.valueOf(number);
+        if (inputsearch != null && !inputsearch.isEmpty() && numberText.contains(inputsearch)) {
+            if (type.equals("Mã câu hỏi")) {
+                numberText = numberText.replace(inputsearch, highlightColor + inputsearch + closeTag);
+            }
+        }
+
+        String highlightedTitle = title;
+        if (inputsearch != null && !inputsearch.isEmpty() && title.toLowerCase().contains(inputsearch.toLowerCase())) {
+            if (type.equals("Tên câu hỏi")) {
+                highlightedTitle = title.replaceAll("(?i)(" + inputsearch + ")", highlightColor + "$1" + closeTag);
+            }
+        }
+
+        String highlightedPath = path;
+        if (inputsearch != null && !inputsearch.isEmpty() && path.toLowerCase().contains(inputsearch.toLowerCase())) {
+            if (type.equals("Tên chủ đề")) {
+                highlightedPath = path.replaceAll("(?i)(" + inputsearch + ")", highlightColor + "$1" + closeTag);
+            }
+        }
+
+        // Phần số thứ tự
+        JLabel numberLabel = new JLabel("<html><b>" + numberText + "</b></html>");
+        numberLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        JPanel numberPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        numberPanel.setBackground(Color.WHITE);
+        numberPanel.add(numberLabel);
+
+        // Phần nội dung
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(Color.WHITE);
+
+        JLabel titleLabel = new JLabel("<html>" + highlightedTitle + "</html>");
+        titleLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        JLabel pathLabel = new JLabel("<html><font color='gray'>" + highlightedPath + "</font></html>");
+        pathLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(pathLabel);
+
+        // Thêm vào panel chính
+        panel.add(numberPanel, BorderLayout.WEST);
+        panel.add(contentPanel, BorderLayout.CENTER);
+        wrapper.add(panel);
+        wrapper.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                updateRightPanel(number);
+            }
+        });
+        return wrapper;
+    }
+
+    private JPanel searchQuestion(String searchInput, String type) {
+        JPanel wrapper_result = new JPanel();
+        wrapper_result.setBackground(Color.WHITE);
+        wrapper_result.setBorder(new EmptyBorder(0, 5, 0, 5));
+        wrapper_result.setLayout(new BoxLayout(wrapper_result, BoxLayout.Y_AXIS));
+
+        QuestionBLL qBLL = new QuestionBLL();
+        TopicBLL tBLL = new TopicBLL();
+        ArrayList<Question> filteredQuestions = new ArrayList<>();
+        boolean flag = true;
+        switch (type) {
+            case "Tên câu hỏi":
+                filteredQuestions = qBLL.filterQuestions(null, searchInput);
+                break;
+            case "Tên chủ đề":
+                filteredQuestions = qBLL.findQuestionsByNameTopic(searchInput);
+                break;
+            case "Mã câu hỏi":
+                Integer qID = null;
+                try {
+                    qID = Integer.parseInt(searchInput);
+                } catch (NumberFormatException ignored) {
+                    flag = false;
+                    CustomerAlert c = new CustomerAlert("Mã câu hỏi là số!", 2);
+                }
+                filteredQuestions = qBLL.filterQuestions(qID, null);
+                break;
+        }
+
+        if (flag) {
+            if (filteredQuestions.isEmpty()) {
+                JLabel l = new JLabel("Không có kết quả phù hợp",JLabel.CENTER);l
+                        .setBorder(new EmptyBorder(20,5,0,0));
+                wrapper_result.add(l);
+            } else {
+                for (int i = 0; i < filteredQuestions.size(); i++) {
+                    Question q = filteredQuestions.get(i);
+                    String path = tBLL.getTopicPath(q.getqTopicID());
+                    wrapper_result.add(componentQuestionResult(q.getqID(), q.getqContent(), path, searchInput, type));
+                }
+            }
+
+        }
+
+        return wrapper_result;
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        Object source = e.getSource();
+        if (source == btn_Search) {
+            if (!inputSearch.getText().trim().isEmpty()) { // Kiểm tra chuỗi không rỗng
+//                JPanel panel = new JPanel();
+//                panel.setLayout(new FlowLayout()); // Đặt layout để JLabel hiển thị đúng
+//                panel.add(new JLabel("Kết quả tìm kiếm"));
+//
+                treeScrollPane.setViewportView(searchQuestion(inputSearch.getText().trim(), (String) searchBy.getSelectedItem()));
+            } else { // Hiện lại cây
+                treeScrollPane.setViewportView(tree);
+            }
+            treeScrollPane.validate();
+            treeScrollPane.repaint();
+        } else if (source == btn_ImportQuestion) {
+            CustomerAlert c = new CustomerAlert("Import excel câu hỏi", 4);
+        }
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent e) {
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+    }
+
     class CustomTreeCellRenderer extends DefaultTreeCellRenderer {
 
         private final Icon folderIcon;

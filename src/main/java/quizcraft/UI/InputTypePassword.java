@@ -79,7 +79,7 @@ public class InputTypePassword extends CustomInput {
 
             // Xóa mảng password để tăng bảo mật
             java.util.Arrays.fill(password, '\0');
-            return passwordString;
+            return passwordString.trim();
         }
         
         public void setPassword(String p){

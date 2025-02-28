@@ -79,20 +79,22 @@ public class QuestionBLL {
     public ArrayList<Question> getListQuestion(String ids) {
         QuestionDAL questionDal = new QuestionDAL();
         ArrayList<Question> list = new ArrayList<>();
-        HashSet<Integer> questionIds = new HashSet<>(); 
+        HashSet<Integer> questionIds = new HashSet<>();
+
 
         try {
             String[] idArray = ids.split(",");
 
             for (String idStr : idArray) {
-                int tpID = Integer.parseInt(idStr.trim()); 
+                int tpID = Integer.parseInt(idStr.trim());
+
 
                 ArrayList<Question> questions = questionDal.getAllQuestion(tpID);
 
                 for (Question q : questions) {
                     if (!questionIds.contains(q.getqID())) {
                         list.add(q);
-                        questionIds.add(q.getqID()); 
+                        questionIds.add(q.getqID());
                     }
                 }
             }
@@ -166,13 +168,46 @@ public class QuestionBLL {
 //        }
     }
 
-    public ArrayList<Question> searchByTopicID(int topicID) {
-        ArrayList<Question> search = new ArrayList<>();
+
+    public ArrayList<Question> filterQuestions(Integer qID, String qContent) {
+        ArrayList<Question> filteredQuestions = new ArrayList<>();
+
         for (Question q : list) {
-            if (q.getqTopicID() == topicID) {
-                search.add(q);
+            boolean matchQID = (qID == null || q.getqID() == qID.intValue()); // So sánh int với Integer
+            boolean matchContent = (qContent == null || q.getqContent().toLowerCase().contains(qContent.toLowerCase()));
+
+            if (matchQID && matchContent) {
+                filteredQuestions.add(q);
+
             }
         }
-        return search;
+
+        return filteredQuestions;
     }
+
+    public ArrayList<Question> findQuestionsByNameTopic(String topicName) {
+        ArrayList<Question> filteredQuestions = new ArrayList<>();
+
+        // Tìm danh sách topicID có path chứa topicName
+        TopicBLL tBLL = new TopicBLL();
+        HashSet<Integer> matchingTopicIDs = new HashSet<>();
+        for (Topic tp : tBLL.getList()) {
+            String path = tBLL.getTopicPath(tp.getTpID());
+            if (path.toLowerCase().contains(topicName.toLowerCase())) {
+                matchingTopicIDs.add(tp.getTpID());
+            }
+        }
+
+        // Lọc câu hỏi theo các topicID tìm được
+        for (Question q : list) {
+            if (matchingTopicIDs.contains(q.getqTopicID())) {
+                filteredQuestions.add(q);
+            }
+        }
+
+        return filteredQuestions;
+    }
+    
+    
+
 }

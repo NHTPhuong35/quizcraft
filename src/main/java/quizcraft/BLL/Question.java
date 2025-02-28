@@ -108,7 +108,7 @@ public class Question {
 
     @Override
     public String toString() {
-        String ma[] = {"A", "B", "C", "D"};
+        String ma[] = {"A", "B", "C", "D","E"};
         StringBuilder result = new StringBuilder();
 
         result.append("Câu " + qID + ": (" + qLevel + ") (" + qTopicID + ") (" + qPictures + ")\n")
@@ -116,7 +116,7 @@ public class Question {
 
         int index = 0;
         for (int i = 0; i < awList.size(); i++) {
-            result.append(ma[i] + "(id:" + awList.get(i).getAwID() +"). "
+            result.append(ma[i] + "0. "
                     + awList.get(i).getAwContent() + " ("
                     + awList.get(i).getAwPictures() + ")\n");
             if (awList.get(i).getIsRight() == 1) {

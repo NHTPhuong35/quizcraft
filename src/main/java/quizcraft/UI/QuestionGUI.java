@@ -31,19 +31,25 @@ import quizcraft.BLL.Answer;
 import quizcraft.BLL.Question;
 
 public class QuestionGUI extends JFrame {
+
     private JPanel questionContainer; // Chứa danh sách các câu hỏi
     private JScrollPane scrollPane;
     private JButton btnAddQuestion, btnSave;
     private ArrayList<QuestionPanel> questionPanels = new ArrayList<>();
     private JPanel pnHeader;
-    
+
     private ArrayList<Question> questionsList;
     private TopicGUI parentTopic;
-    
+
     public QuestionGUI(TopicGUI parentTopic) {
         this.parentTopic = parentTopic;
         init();
     }
+
+    public QuestionGUI() {
+        init();
+    }
+    
 
     public ArrayList<Question> getQuestionsList() {
         if (questionsList == null) {
@@ -56,20 +62,19 @@ public class QuestionGUI extends JFrame {
         this.questionsList = questionsList;
     }
 
-    
     public void init() {
         this.setTitle("Nhập câu hỏi trắc nghiệm");
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        this.setSize(500, 500);
+        this.setSize(700, 700);
         this.setLayout(new BorderLayout());
-        
+
         // Panel chứa danh sách câu hỏi
         questionContainer = new JPanel();
         questionContainer.setLayout(new BoxLayout(questionContainer, BoxLayout.Y_AXIS));
 
         scrollPane = new JScrollPane(questionContainer);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        
+
         // Panel điều khiển
         JPanel controlPanel = new JPanel();
         btnAddQuestion = new JButton("Thêm câu hỏi");
@@ -77,22 +82,22 @@ public class QuestionGUI extends JFrame {
 
         btnAddQuestion.addActionListener(e -> addNewQuestion());
         btnSave.addActionListener(e -> saveQuestions());
-        
+
         controlPanel.add(btnAddQuestion);
         controlPanel.add(btnSave);
-        
+
         add(controlPanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
-        
+
         setVisible(true);
         setLocationRelativeTo(null);
     }
 
-
     // Thêm một câu hỏi mới vào danh sách
     private void addNewQuestion() {
         QuestionPanel qp = new QuestionPanel(this);
-        qp.setQuestionID(questionPanels.size()+1);
+        qp.setPreferredSize(new Dimension(600,600));
+        qp.setQuestionID(questionPanels.size() + 1);
         questionPanels.add(qp);
         questionContainer.add(qp);
         questionContainer.revalidate();
@@ -106,47 +111,47 @@ public class QuestionGUI extends JFrame {
         questionContainer.revalidate();
         questionContainer.repaint();
     }
-    
+
     // Lưu dữ liệu câu hỏi
     private void saveQuestions() {
         questionsList = new ArrayList<>();
-            
+
         for (int i = 0; i < questionPanels.size(); i++) {
             QuestionPanel qp = questionPanels.get(i);
-            
-            ArrayList<Answer> answersList = new ArrayList<>();
-            
-            //Khởi tạo danh sách câu trả lời riêng cho mỗi câu hỏi
-            Question q = new Question(qp.getQuestion(), qp.getImQuestion(), 0, qp.getLevel(), 1);
-                                 
-            String[] answers = qp.getAnswers();
-            String[] answersImage = qp.getImAnswers();
-            int index = qp.getCorrectAnswerIndex();
-            
-            for (int j = 0; j < 5; j++) {
-                boolean isCorrect = (index == j);
-                Answer a = new Answer(answers[j], answersImage[j], isCorrect ? 1 : 0, 1);
-                answersList.add(a);
+
+            if (qp.checkQuestion()) {
+                Question q = qp.getQuestion();
+                if (q != null) {
+                    questionsList.add(q);
+                }
+            } else {
+                // Nếu có câu hỏi không hợp lệ, không đóng cửa sổ
+                return;
             }
-            q.setAwList(answersList);
-            questionsList.add(q);
         }
-        
-        // Gửi danh sách câu hỏi về TopicGUI
-        if (parentTopic != null) {
+
+        // Gửi danh sách câu hỏi về TopicGUI nếu có ít nhất một câu hỏi hợp lệ
+        if (!questionsList.isEmpty() && parentTopic != null) {
             parentTopic.createQuestion(questionsList);
         }
+
+        // Chỉ đóng cửa sổ sau khi lưu xong toàn bộ câu hỏi hợp lệ
         this.dispose();
+
     }
-    
-    private void showGUI(){
-        String ma[]={"A","B","C","D"};
+
+    private void showGUI() {
+        String ma[] = {"A", "B", "C", "D"};
         StringBuilder result = new StringBuilder();
-        for(Question q: questionsList){
+        for (Question q : questionsList) {
             result.append(q.toString());
         }
         JOptionPane.showMessageDialog(this, "Dữ liệu câu hỏi:\n" + result.toString());
-        
+
+    }
+    
+    public static void main(String[] args) {
+        QuestionGUI t = new QuestionGUI();
     }
 
 }

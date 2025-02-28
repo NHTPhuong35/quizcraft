@@ -190,10 +190,7 @@ public class SignIn extends JFrame {
                     if (u == null) {
                         CustomerAlert c = new CustomerAlert("Người dùng không tồn tại", 2);
                     } else {
-//                        System.out.println("Hash nhập vào: " + userBLL.hashSHA256(pass));
-//                        System.out.println("Hash trong DB: " + u.getPassword());
-//
-                        if (pass.equals(u.getPassword())) {
+                        if (userBLL.hashSHA256(pass).equals(u.getPassword())) {
                             CustomerAlert c = new CustomerAlert("Đăng nhập thành công", 1);
                             dispose();
                             SwingUtilities.invokeLater(() -> new HomeScreen(u));
@@ -268,7 +265,6 @@ public class SignIn extends JFrame {
                 btn_sign_in.setBackground(values.color_thistle);
                 String email = usernamePane.getText();
                 String password = passwordPane.getPassword();
-                System.out.println("e: " + email + ", p: " + password);
                 if (isSignIn) {
                     regexSignIn(email, password);
                 } else {
