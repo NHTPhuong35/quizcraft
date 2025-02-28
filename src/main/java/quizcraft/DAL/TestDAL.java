@@ -89,9 +89,4 @@ public class TestDAL extends ConnectDatabase {
         }
     }
 
-    public static void main(String[] args) {
-        TestDAL dal = new TestDAL();
-        Test t = new Test(1, "T001", "Bài kiểm tra Toán", 60, 1, 5, 5, 5, 3, Date.valueOf("2025-02-17"), 1);
-        dal.createTest(t);
-    }
 }
