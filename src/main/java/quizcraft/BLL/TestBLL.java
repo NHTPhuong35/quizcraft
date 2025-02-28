@@ -5,6 +5,7 @@
 package quizcraft.BLL;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import quizcraft.DAL.TestDAL;
 
@@ -48,12 +49,21 @@ public class TestBLL {
         TestDAL dal = new TestDAL();
         dal.updateStatus(testID, t);
     }
+    
+    public void updateExpiredTestsStatus() {
+        TestDAL dal = new TestDAL();
+        ArrayList<Test> list = dal.readListTest();
+        LocalDate today = LocalDate.now();
 
-    public static void main(String[] agrs) {
-        TestBLL bll = new TestBLL();
-        int id = bll.getCreateID();
-        Test t1 = new Test(id, "Bài kiểm tra Toán 2025", 10, 2, 1, 0, 3, Date.valueOf("2025-02-20"), 1);
-        bll.creatTest(t1, "1,2");
+        for (Test t : list) {
+            Date testDateObj = t.getTestDate();
+
+            LocalDate testDate = testDateObj.toLocalDate();
+
+            if (testDate.isBefore(today) && t.getTestStatus() == 1) {
+                dal.updateStatus(t.getTestID(), 0);
+            }
+        }
     }
     
     public ArrayList<Test> getList(){
