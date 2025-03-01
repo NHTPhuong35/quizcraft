@@ -87,7 +87,7 @@ public class ShowExamGUI extends JFrame {
         lbTestTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
         lbTestTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        lbTime = createJlabel("Thời gian: 19" , 18);
+        lbTime = createJlabel("Thời gian: " + time , 18);
         lbTime.setForeground(Color.RED);
         lbTime.setAlignmentX(Component.LEFT_ALIGNMENT);
 
