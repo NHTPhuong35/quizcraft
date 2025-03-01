@@ -24,7 +24,7 @@ public class QuestionDAL extends ConnectDatabase {
     }
 
     public ArrayList<Question> readQuestions() {
-        String query = "SELECT * FROM questions";
+        String query = "SELECT * FROM questions WHERE qStatus != 2";
         ArrayList<Question> list = new ArrayList<>();
 
         try {
@@ -173,9 +173,10 @@ public class QuestionDAL extends ConnectDatabase {
     public boolean deleteQuestion(int qID) {
         try {
             connect();
-            String query = "DELETE FROM questions WHERE qID = ?";
+            String query = "UPDATE questions SET qStatus = ? WHERE qID = ?";
             PreparedStatement ps = super.getConnection().prepareStatement(query);
-            ps.setInt(1, qID);
+            ps.setInt(1, 2);
+            ps.setInt(2, qID);
 
             int affectedRows = ps.executeUpdate();
             disconnect(); // Đóng kết nối
@@ -188,7 +189,7 @@ public class QuestionDAL extends ConnectDatabase {
     }
     
     public ArrayList<Question> searchQuestionsByTopicID(int topicID) {
-        String query = "SELECT * FROM questions WHERE qTopicID = ?";
+        String query = "SELECT * FROM questions WHERE qTopicID = ? AND qStatus != 2";
         ArrayList<Question> list = new ArrayList<>();
 
         try {

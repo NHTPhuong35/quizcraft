@@ -148,20 +148,20 @@ public class QuestionBLL {
 
         // Tạo danh sách đáp án
         ArrayList<Answer> awList = new ArrayList<>();
-        awList.add(new Answer(0, 0, "hungry", "null", 0, 1));  // ID sẽ tự tạo
-        awList.add(new Answer(0, 0, "happy", "null", 0, 1));
-        awList.add(new Answer(0, 0, "full", "null", 0, 1));
-        awList.add(new Answer(0, 0, "student", "null", 1, 1));
+        awList.add(new Answer(0, 0, "hungry", "", 0, 1));  // ID sẽ tự tạo
+        awList.add(new Answer(0, 0, "happy", "", 0, 1));
+        awList.add(new Answer(0, 0, "full", "", 0, 1));
+        awList.add(new Answer(0, 0, "student", "", 1, 1));
 
         // Tạo câu hỏi (qID tự động sinh)
-        Question ques = new Question(10, "What do you do?", "anh3.png", 1, "Khó", 1, awList);
+        Question ques = new Question(48, "What do you do?", "anh3.png", 1, "Khó", 1, awList);
 
-//        for(Question x: list){
-//            System.out.println(x.toString());
-//        }
-        if (q.deleteQuestion(10)) {
-            System.out.println("thanh cong");
+        for(Question x: list){
+            System.out.println(x.toString());
         }
+//        if (q.deleteQuestion(59)) {
+//            System.out.println("thanh cong");
+//        }
         
 //        if (q.deleteQuestion(10)) {
 //            System.out.println("thanh cong");
