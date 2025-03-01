@@ -33,7 +33,7 @@ public class QuestionBLL {
         list = dao.readQuestions();
     }
 
-    public boolean addQuestion(Question question) {
+    public int addQuestion(Question question){
         QuestionDAL dao = new QuestionDAL();
         list.add(question);
         return dao.addQuestion(question);
@@ -59,6 +59,21 @@ public class QuestionBLL {
             }
         }
         return false;
+    }
+    
+    public ArrayList<Question> searchQuestionsByTopicID(int topicID){
+        QuestionDAL dao = new QuestionDAL();
+        return dao.searchQuestionsByTopicID(topicID);
+    }
+    
+    public Question searchQuestionByQuestionID(int qID){
+        init();
+        for(int i=0; i<list.size(); i++){
+            if(list.get(i).getqID() == qID){
+                return list.get(i);
+            }
+        }
+        return null;
     }
 
     public ArrayList<Question> getListQuestion(String ids) {
@@ -147,6 +162,10 @@ public class QuestionBLL {
         if (q.deleteQuestion(10)) {
             System.out.println("thanh cong");
         }
+        
+//        if (q.deleteQuestion(10)) {
+//            System.out.println("thanh cong");
+//        }
     }
 
 
@@ -164,16 +183,6 @@ public class QuestionBLL {
         }
 
         return filteredQuestions;
-    }
-
-    public ArrayList<Question> searchQuestionsByTopicID(int topicID) {
-        ArrayList<Question> listResult = new ArrayList<>();
-        for (Question q : list) {
-            if (q.getqTopicID() == topicID) {
-                listResult.add(q);
-            }
-        }
-        return listResult;
     }
 
     public ArrayList<Question> findQuestionsByNameTopic(String topicName) {

@@ -28,10 +28,9 @@ public class Answer {
     public Answer() {
     }
 
-    public Answer(int awID, int qID, String awContent, int isRight, int awStatus) {
-        this.awID = awID;
-        this.qID = qID;
+    public Answer(String awContent, String awPictures, int isRight, int awStatus) {
         this.awContent = awContent;
+        this.awPictures = awPictures;
         this.isRight = isRight;
         this.awStatus = awStatus;
     }
