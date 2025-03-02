@@ -26,6 +26,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import quizcraft.BLL.Answer;
 import quizcraft.BLL.Question;
@@ -77,7 +78,6 @@ public class ShowExamGUI extends JFrame {
 
     private void setupHeader(String title) {
         pnHeader.setLayout(new BorderLayout(10, 10));
-       
 
         JPanel titlePanel = new JPanel();
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
@@ -87,7 +87,7 @@ public class ShowExamGUI extends JFrame {
         lbTestTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
         lbTestTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        lbTime = createJlabel("Thời gian: " + time , 18);
+        lbTime = createJlabel("Thời gian: " + time, 18);
         lbTime.setForeground(Color.RED);
         lbTime.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -157,18 +157,22 @@ public class ShowExamGUI extends JFrame {
                     "Khó";
             };
 
-            JPanel questionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT)); 
+            // Panel chứa toàn bộ câu hỏi và đáp án
+            JPanel questionWrapper = new JPanel();
+            questionWrapper.setLayout(new BoxLayout(questionWrapper, BoxLayout.Y_AXIS));
+            questionWrapper.setBackground(Color.WHITE);
+            questionWrapper.setBorder(new EmptyBorder(10, 0, 5, 0));
+            questionWrapper.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            // Panel chứa câu hỏi
+            JPanel questionPanel = new JPanel();
+            questionPanel.setLayout(new BoxLayout(questionPanel, BoxLayout.Y_AXIS));
             questionPanel.setBackground(Color.WHITE);
-            questionPanel.setBorder(new EmptyBorder(10, 0, 5, 0));
+            questionPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            JLabel lbQuestion = new JLabel();
-            if (!q.getqContent().equals("")) {
-                lbQuestion.setText("Câu " + (i + 1) + ": " + q.getqContent() + " (" + qLevel + ")");
-            } else {
-                lbQuestion.setText("Câu " + q.getqID() + ": " + " (" + qLevel + ")");
-            }
-
+            JLabel lbQuestion = new JLabel("Câu " + (i + 1) + ": " + q.getqContent() + " (" + qLevel + ")");
             lbQuestion.setFont(new Font("Segoe UI", Font.PLAIN, 17));
+            lbQuestion.setAlignmentX(Component.LEFT_ALIGNMENT);
             questionPanel.add(lbQuestion);
 
             if (q.getqPictures() != null && !q.getqPictures().isEmpty()) {
@@ -178,28 +182,32 @@ public class ShowExamGUI extends JFrame {
                     ImageIcon icon = new ImageIcon(imgUrl);
                     Image img = icon.getImage().getScaledInstance(400, 250, Image.SCALE_SMOOTH);
                     JLabel lbImage = new JLabel(new ImageIcon(img));
+                    lbImage.setAlignmentX(Component.LEFT_ALIGNMENT);
                     questionPanel.add(lbImage);
                 } else {
                     System.err.println("Không tìm thấy ảnh: " + imagePath);
                 }
             }
 
-            JPanel answerPanel = new JPanel(new GridLayout(0, 2, 5, 5)); 
+            // Panel chứa đáp án (hiển thị 2 đáp án trên mỗi dòng)
+            JPanel answerPanel = new JPanel(new GridLayout(0, 2, 10, 10)); // 2 cột, khoảng cách giữa là 10px
             answerPanel.setBackground(Color.WHITE);
             answerPanel.setBorder(new EmptyBorder(5, 10, 10, 10));
+            answerPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
             ButtonGroup answerGroup = new ButtonGroup();
             for (Answer ans : q.getAwList()) {
                 JPanel ansPanel = new JPanel();
                 ansPanel.setLayout(new BoxLayout(ansPanel, BoxLayout.Y_AXIS));
                 ansPanel.setBackground(Color.WHITE);
+                ansPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
                 JRadioButton rb = new JRadioButton(ans.getAwContent());
                 rb.setBackground(Color.WHITE);
                 rb.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-                answerGroup.add(rb);
                 rb.setEnabled(false);
                 rb.setAlignmentX(Component.LEFT_ALIGNMENT);
+                answerGroup.add(rb);
                 ansPanel.add(rb);
 
                 if (ans.getAwPictures() != null && !ans.getAwPictures().isEmpty()) {
@@ -209,18 +217,20 @@ public class ShowExamGUI extends JFrame {
                         ImageIcon ansIcon = new ImageIcon(ansImgUrl);
                         Image ansImg = ansIcon.getImage().getScaledInstance(250, 125, Image.SCALE_SMOOTH);
                         JLabel lbAnsImage = new JLabel(new ImageIcon(ansImg));
+                        lbAnsImage.setAlignmentX(Component.LEFT_ALIGNMENT);
                         ansPanel.add(lbAnsImage);
                     } else {
                         System.err.println("Không tìm thấy ảnh đáp án: " + ansImagePath);
                     }
                 }
-                answerPanel.add(ansPanel);
+
+                answerPanel.add(ansPanel); // Thêm panel chứa đáp án vào GridLayout
             }
 
-            pnMain.add(questionPanel);
-            pnMain.add(answerPanel);
+            questionWrapper.add(questionPanel);
+            questionWrapper.add(answerPanel);
+            pnMain.add(questionWrapper);
         }
     }
 
 }
-
