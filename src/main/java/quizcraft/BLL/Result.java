@@ -20,6 +20,14 @@ public class Result {
         this.rs_date = rs_date;
     }
     
+    public Result(int userID, String exCode, String rs_anwsers, int rs_mark, Date rs_date) {
+        this.userID = userID;
+        this.exCode = exCode;
+        this.rs_anwsers = rs_anwsers;
+        this.rs_mark = rs_mark;
+        this.rs_date = rs_date;
+    }
+    
     public String getTestCode(){
         return exCode.substring(0, exCode.length()-1);
     }

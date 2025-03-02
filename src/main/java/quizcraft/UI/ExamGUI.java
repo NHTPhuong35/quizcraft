@@ -233,7 +233,7 @@ public class ExamGUI extends JPanel {
                     menuItemUpdatePrint.setVisible(true);
                     menuItemUpdateStatus.setVisible(false);
                 } else {
-                    menuItemUpdatePrint.setVisible(true);
+                    menuItemUpdatePrint.setVisible(false);
                     menuItemUpdateStatus.setVisible(true);
                 }
 

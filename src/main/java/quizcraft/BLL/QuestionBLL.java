@@ -6,10 +6,10 @@ package quizcraft.BLL;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 import quizcraft.DAL.QuestionDAL;
-
 
 public class QuestionBLL {
 
@@ -33,7 +33,7 @@ public class QuestionBLL {
         list = dao.readQuestions();
     }
 
-    public int addQuestion(Question question){
+    public int addQuestion(Question question) {
         QuestionDAL dao = new QuestionDAL();
         list.add(question);
         return dao.addQuestion(question);
@@ -60,16 +60,16 @@ public class QuestionBLL {
         }
         return false;
     }
-    
-    public ArrayList<Question> searchQuestionsByTopicID(int topicID){
+
+    public ArrayList<Question> searchQuestionsByTopicID(int topicID) {
         QuestionDAL dao = new QuestionDAL();
         return dao.searchQuestionsByTopicID(topicID);
     }
-    
-    public Question searchQuestionByQuestionID(int qID){
+
+    public Question searchQuestionByQuestionID(int qID) {
         init();
-        for(int i=0; i<list.size(); i++){
-            if(list.get(i).getqID() == qID){
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).getqID() == qID) {
                 return list.get(i);
             }
         }
@@ -81,13 +81,11 @@ public class QuestionBLL {
         ArrayList<Question> list = new ArrayList<>();
         HashSet<Integer> questionIds = new HashSet<>();
 
-
         try {
             String[] idArray = ids.split(",");
 
             for (String idStr : idArray) {
                 int tpID = Integer.parseInt(idStr.trim());
-
 
                 ArrayList<Question> questions = questionDal.getAllQuestion(tpID);
 
@@ -109,18 +107,28 @@ public class QuestionBLL {
         ArrayList<Question> selectedQuestions = new ArrayList<>();
         Random rand = new Random();
 
-        for (int i = 0; i < easy + medium + hard; i++) {
-            if (dsQuestion.isEmpty()) {
-                break;
-            }
-            int randomIndex = rand.nextInt(dsQuestion.size());
-            selectedQuestions.add(dsQuestion.get(randomIndex));
-            dsQuestion.remove(randomIndex);
-        }
+        // Lọc danh sách câu hỏi theo từng cấp độ
+        List<Question> easyQuestions = dsQuestion.stream().filter(q -> "easy".equals(q.getqLevel())).collect(Collectors.toList());
+        List<Question> mediumQuestions = dsQuestion.stream().filter(q -> "medium".equals(q.getqLevel())).collect(Collectors.toList());
+        List<Question> hardQuestions = dsQuestion.stream().filter(q -> "diff".equals(q.getqLevel())).collect(Collectors.toList());
 
+        // Chọn câu hỏi ngẫu nhiên theo số lượng yêu cầu
+        selectRandomQuestions(easyQuestions, easy, selectedQuestions, rand);
+        selectRandomQuestions(mediumQuestions, medium, selectedQuestions, rand);
+        selectRandomQuestions(hardQuestions, hard, selectedQuestions, rand);
+
+        // Trả về danh sách ID câu hỏi đã chọn
         return selectedQuestions.stream()
                 .map(q -> String.valueOf(q.getqID()))
                 .collect(Collectors.joining(","));
+    }
+
+    private void selectRandomQuestions(List<Question> source, int count, List<Question> target, Random rand) {
+        for (int i = 0; i < count && !source.isEmpty(); i++) {
+            int randomIndex = rand.nextInt(source.size());
+            target.add(source.get(randomIndex));
+            source.remove(randomIndex);
+        }
     }
 
     public ArrayList<Question> getQuestionAnsById(String ids) {
@@ -140,34 +148,6 @@ public class QuestionBLL {
 
         return list;
     }
-
-    public static void main(String[] args) {
-        QuestionBLL q = new QuestionBLL();
-        ArrayList<Question> list = new ArrayList<>();
-        list = q.getList();
-
-        // Tạo danh sách đáp án
-        ArrayList<Answer> awList = new ArrayList<>();
-        awList.add(new Answer(0, 0, "hungry", "null", 0, 1));  // ID sẽ tự tạo
-        awList.add(new Answer(0, 0, "happy", "null", 0, 1));
-        awList.add(new Answer(0, 0, "full", "null", 0, 1));
-        awList.add(new Answer(0, 0, "student", "null", 1, 1));
-
-        // Tạo câu hỏi (qID tự động sinh)
-        Question ques = new Question(10, "What do you do?", "anh3.png", 1, "Khó", 1, awList);
-
-//        for(Question x: list){
-//            System.out.println(x.toString());
-//        }
-        if (q.deleteQuestion(10)) {
-            System.out.println("thanh cong");
-        }
-        
-//        if (q.deleteQuestion(10)) {
-//            System.out.println("thanh cong");
-//        }
-    }
-
 
     public ArrayList<Question> filterQuestions(Integer qID, String qContent) {
         ArrayList<Question> filteredQuestions = new ArrayList<>();
@@ -207,7 +187,5 @@ public class QuestionBLL {
 
         return filteredQuestions;
     }
-    
-    
 
 }
