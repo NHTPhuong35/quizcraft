@@ -89,4 +89,26 @@ public class TestDAL extends ConnectDatabase {
         }
     }
 
+    public ArrayList<Test> getTestsWithResults() {
+        ArrayList<Test> list = new ArrayList<>();
+        // Chỉ lấy các test có ít nhất 1 exam và có kết quả (result)
+        String query = "SELECT DISTINCT t.testCode, t.testTitle " +
+                       "FROM test t " +
+                       "JOIN exams e ON t.testCode = e.testCode " +
+                       "JOIN result r ON e.exCode = r.exCode";
+        try {
+            connect();
+            ResultSet rs = executeQuery(query);
+            while(rs.next()){
+                String testCode = rs.getString("testCode");
+                String testTitle = rs.getString("testTitle");
+                list.add(new Test(testCode, testTitle));
+            }
+            rs.close();
+            disconnect();
+        } catch(SQLException ex){
+            ex.printStackTrace();
+        }
+        return list;
+    }
 }
