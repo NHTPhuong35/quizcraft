@@ -1,4 +1,5 @@
 quizcraft\UI\ShowExamGUI$1.class
+quizcraft\UI\TopicGUI$4.class
 quizcraft\UI\CustomInput.class
 quizcraft\BLL\Test.class
 quizcraft\UI\TopicGUI$QuestionPanel.class
@@ -19,6 +20,7 @@ quizcraft\UI\ExamGUI.class
 quizcraft\UI\InputTypePassword$1.class
 quizcraft\UI\TopicGUI$1.class
 quizcraft\BLL\Log.class
+quizcraft\DAL\StatisticDAL.class
 quizcraft\UI\CenterHome$2.class
 quizcraft\UI\WestMenu$1.class
 quizcraft\BLL\Answer.class
@@ -62,6 +64,7 @@ quizcraft\BLL\Result.class
 quizcraft\BLL\User.class
 quizcraft\UI\SignIn$1.class
 quizcraft\BLL\LogBLL.class
+quizcraft\BLL\StatisticBLL.class
 quizcraft\UI\TopicGUI$2.class
 quizcraft\UI\values.class
 quizcraft\UI\UsersGUI.class

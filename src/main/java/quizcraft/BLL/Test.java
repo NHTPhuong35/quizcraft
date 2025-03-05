@@ -15,6 +15,11 @@ public class Test {
     public Test() {
 
     }
+    
+    public Test(String testCode, String testTitle) {
+        this.testCode = testCode;
+        this.testTitle = testTitle;
+    }
 
     public Test(int testID, String testCode, String testTitle, int testTime, int tpID, int num_easy, int num_medium, int num_diff, int testLimit, Date testDate, int testStatus) {
         this.testID = testID;
@@ -130,4 +135,9 @@ public class Test {
         this.testDate = testDate;
     }
 
+    @Override
+    public String toString() {
+        // Combobox hiển thị: testCode - testTitle
+        return testCode + " - " + testTitle;
+    }
 }

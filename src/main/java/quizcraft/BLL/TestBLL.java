@@ -69,4 +69,9 @@ public class TestBLL {
     public ArrayList<Test> getList(){
         return list;
     }
+    
+    public ArrayList<Test> getTestsWithResults() {
+        TestDAL dal = new TestDAL();
+        return dal.getTestsWithResults();
+    }
 }

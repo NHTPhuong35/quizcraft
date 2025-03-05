@@ -4,9 +4,123 @@
  */
 package quizcraft.UI;
 
-/**
- *
- * @author ADMIN
- */
-public class Statistic {
+import quizcraft.BLL.StatisticBLL;
+import quizcraft.BLL.TestBLL;
+import javax.swing.*;
+import java.awt.*;
+import java.util.*;
+import org.jfree.chart.*;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.data.general.DefaultPieDataset;
+import quizcraft.BLL.Test;
+
+public class Statistic extends JPanel {
+    private final StatisticBLL statisticBLL;
+    private final TestBLL testBLL;
+    private JPanel chartPanel;
+    private JComboBox<String> cbTest;
+    private Map<String, String> testMap;
+    private int width, height;
+
+    public Statistic(int width, int height) {
+        this.width = width;
+        this.height = height;
+        
+        statisticBLL = new StatisticBLL();
+        testBLL = new TestBLL();
+        testMap = new LinkedHashMap<>();
+
+        setLayout(new BorderLayout());
+        setPreferredSize(new Dimension(width, height));
+        
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        cbTest = new JComboBox<>();
+        loadTestData();
+        cbTest.addActionListener(e -> updateCharts());
+        topPanel.add(new JLabel("Chọn bài thi:"));
+        topPanel.add(cbTest);
+        add(topPanel, BorderLayout.NORTH);
+
+        chartPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+        add(chartPanel, BorderLayout.CENTER);
+
+        updateCharts();
+    }
+
+    private void loadTestData() {
+        ArrayList<Test> testList = testBLL.getTestsWithResults();
+        for (Test test : testList) {
+            String display = test.getTestCode() + " - " + test.getTestTitle();
+            testMap.put(display, test.getTestCode());
+            cbTest.addItem(display);
+        }
+    }
+
+    private void updateCharts() {
+        chartPanel.removeAll();
+        String selectedTest = (String) cbTest.getSelectedItem();
+        if (selectedTest == null) return;
+        String testCode = testMap.get(selectedTest);
+
+        chartPanel.add(createBarChart(testCode));
+        chartPanel.add(createStackedBarChart(testCode));
+        chartPanel.add(createLineChart(testCode));
+        chartPanel.add(createPieChart(testCode));
+
+        chartPanel.revalidate();
+        chartPanel.repaint();
+    }
+
+    private ChartPanel createBarChart(String testCode) {
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        Map<String, Integer> data = statisticBLL.getExamAttempts(testCode);
+        for (Map.Entry<String, Integer> entry : data.entrySet()) {
+            dataset.addValue(entry.getValue(), "Lượt thi", entry.getKey());
+        }
+        JFreeChart chart = ChartFactory.createBarChart(
+            "Tổng số lượt thi theo mã đề", "Mã đề", "Số lượt thi",
+            dataset, PlotOrientation.VERTICAL, false, true, false);
+        return new ChartPanel(chart);
+    }
+
+    private ChartPanel createStackedBarChart(String testCode) {
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        Map<String, int[]> data = statisticBLL.getPassFailCounts(testCode);
+        for (Map.Entry<String, int[]> entry : data.entrySet()) {
+            dataset.addValue(entry.getValue()[0], "Đạt", entry.getKey());
+            dataset.addValue(entry.getValue()[1], "Không đạt", entry.getKey());
+        }
+        JFreeChart chart = ChartFactory.createStackedBarChart(
+            "Số lượng đạt/không đạt theo mã đề", "Mã đề", "Số lượng",
+            dataset, PlotOrientation.VERTICAL, true, true, false);
+        return new ChartPanel(chart);
+    }
+
+    private ChartPanel createLineChart(String testCode) {
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        Map<String, Double> data = statisticBLL.getRetakeRates(testCode);
+        for (Map.Entry<String, Double> entry : data.entrySet()) {
+            dataset.addValue(entry.getValue(), "Số lần thi lại trung bình", entry.getKey());
+        }
+        JFreeChart chart = ChartFactory.createLineChart(
+            "Số lần thi lại trung bình", "Mã đề", "Lần thi lại",
+            dataset, PlotOrientation.VERTICAL, false, true, false);
+        return new ChartPanel(chart);
+    }
+
+    private ChartPanel createPieChart(String testCode) {
+        DefaultPieDataset dataset = new DefaultPieDataset();
+        Map<String, int[]> data = statisticBLL.getPassFailCounts(testCode);
+        int passTotal = 0, failTotal = 0;
+        for (int[] values : data.values()) {
+            passTotal += values[0];
+            failTotal += values[1];
+        }
+        dataset.setValue("Đạt", passTotal);
+        dataset.setValue("Không đạt", failTotal);
+        JFreeChart chart = ChartFactory.createPieChart(
+            "Tỷ lệ đạt/không đạt", dataset, true, true, false);
+        return new ChartPanel(chart);
+    }
 }

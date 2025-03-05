@@ -28,7 +28,7 @@ public class WestMenu extends JPanel {
         height = h;
 
         if (HomeScreen.inforAccount.getIsAdmin() == 1) {
-            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Người dùng", "Thống kê"};
+            listChucNang = new String[]{"Đề thi", "Câu hỏi", "Người dùng", "Thống kê"};
         } else {
             listChucNang = new String[]{"Đề thi", "Lịch sử"};
         }
@@ -61,9 +61,6 @@ public class WestMenu extends JPanel {
             switch (listChucNang[i]) {
                 case "Đề thi":
                     name_icon += "exam.png";
-                    break;
-                case "Chủ đề":
-                    name_icon += "topic.png";
                     break;
                 case "Câu hỏi":
                     name_icon += "question.png";
@@ -173,16 +170,13 @@ public class WestMenu extends JPanel {
 
                 break;
             case "Câu hỏi":
-                CenterHome.setCenterContent(new JPanel());
+                CenterHome.setCenterContent(new TopicGUI(w, h));
                 break;
             case "Lịch sử":
                 CenterHome.setCenterContent(new ResultGUI(w, h));
                 break;
             case "Thống kê":
-                CenterHome.setCenterContent(new JPanel());
-                break;
-            case "Chủ đề":
-                CenterHome.setCenterContent(new TopicGUI(w, h));
+                CenterHome.setCenterContent(new Statistic(w, h));
                 break;
         }
     }
