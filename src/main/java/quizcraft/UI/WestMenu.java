@@ -130,7 +130,7 @@ public class WestMenu extends JPanel {
                     rectangleY = targetY;
                 }
             } else {
-                
+
                 timer.stop(); // Dừng khi đạt vị trí mong muốn
                 isAnimate = !isAnimate;
             }
@@ -161,10 +161,13 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new UsersGUI(w, h));
                 break;
             case "Đề thi":
-                if(HomeScreen.inforAccount.getId() == 0)
+                if (HomeScreen.inforAccount.getIsAdmin() == 1) {
                     CenterHome.setCenterContent(new ExamGUI(w, h));
-                else
-                    CenterHome.setCenterContent(new ExamGUI(w, h));
+                } else if (HomeScreen.inforAccount.getIsAdmin() == 0) {
+                    CenterHome.setCenterContent(new ExamListGUI(HomeScreen.inforAccount.getId(),w,h));
+                    System.out.println(HomeScreen.inforAccount.getId());
+                }
+
                 break;
             case "Câu hỏi":
                 CenterHome.setCenterContent(new TopicGUI(w, h));

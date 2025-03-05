@@ -498,6 +498,9 @@ public class AddExamGUI extends JFrame {
         cbTGian.setSelectedIndex(0);
         cbTrThai.setSelectedIndex(0);
         dcNgayThi.setDate(Calendar.getInstance().getTime());
+        for (JCheckBox checkBox : checkBoxMap.values()) {
+            checkBox.setSelected(false);
+        }
         tfTieuDe.requestFocusInWindow();
     }
 }

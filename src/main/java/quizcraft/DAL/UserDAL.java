@@ -12,10 +12,6 @@ import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- *
- * @author hp
- */
 public class UserDAL extends ConnectDatabase {
     
     public UserDAL() {

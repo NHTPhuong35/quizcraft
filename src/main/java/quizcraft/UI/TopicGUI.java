@@ -307,7 +307,6 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         JMenuItem editQuestion = new JMenuItem("Sửa câu hỏi");
         JMenuItem delQuestion = new JMenuItem("Xoá câu hỏi");
-        JMenuItem cutQuestion = new JMenuItem("Cắt câu hỏi");
         JMenuItem copyQuestion = new JMenuItem("Sao chép câu hỏi");
 
         editQuestion.addActionListener(e -> {
@@ -318,10 +317,6 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         delQuestion.addActionListener(e -> deleteQuestion());
 
-        cutQuestion.addActionListener(e -> {
-            canPaste = true; // Cho phép dán sau khi chọn Cắt
-        });
-
         copyQuestion.addActionListener(e -> {
             canPaste = true; // Cho phép dán sau khi chọn Sao chép
 
@@ -331,7 +326,6 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         popupQuestionMenu.add(editQuestion);
         popupQuestionMenu.add(delQuestion);
-        popupQuestionMenu.add(cutQuestion);
         popupQuestionMenu.add(copyQuestion);
     }
 
