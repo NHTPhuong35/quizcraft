@@ -164,10 +164,8 @@ public class WestMenu extends JPanel {
                 if (HomeScreen.inforAccount.getIsAdmin() == 1) {
                     CenterHome.setCenterContent(new ExamGUI(w, h));
                 } else if (HomeScreen.inforAccount.getIsAdmin() == 0) {
-                    CenterHome.setCenterContent(new ExamListGUI(HomeScreen.inforAccount.getId(),w,h));
-                    System.out.println(HomeScreen.inforAccount.getId());
+                    CenterHome.setCenterContent(new ExamListGUI(HomeScreen.inforAccount.getId(), w, h));
                 }
-
                 break;
             case "Câu hỏi":
                 CenterHome.setCenterContent(new TopicGUI(w, h));
