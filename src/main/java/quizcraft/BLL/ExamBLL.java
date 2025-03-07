@@ -9,26 +9,44 @@ import quizcraft.DAL.ExamDAL;
 
 public class ExamBLL {
 
+    private ArrayList<Exam> listExams;
+
+    public ExamBLL() {
+        listExams = new ArrayList<>();
+        init();
+    }
+
+    private void init() {
+        ExamDAL dal = new ExamDAL();
+        listExams = dal.ListExams();
+    }
+
     public void createExam(Exam exam) {
         ExamDAL dal = new ExamDAL();
         dal.createExam(exam);
     }
 
-    public ArrayList<Exam> listAll() {
-        ExamDAL dal = new ExamDAL();
-        ArrayList<Exam> list = dal.listAll();
-        return list;
+    public ArrayList<Exam> getListExams() {
+        return listExams;
     }
 
-    public ArrayList<Exam> listExams() {
-        ExamDAL dal = new ExamDAL();
-        ArrayList<Exam> list = dal.listAll();
+    public ArrayList<Exam> listUserExams() {
         ArrayList<Exam> listExam = new ArrayList<>();
-        for (Exam e : list) {
+        for (Exam e : listExams) {
             if (e.getTest().getTestStatus() == 1 && e.getTest().getTestLimit() > 0) {
                 listExam.add(e);
             }
         }
         return listExam;
     }
+
+    public static void main(String[] agrs) {
+        ExamBLL exam = new ExamBLL();
+        ArrayList<Exam> list = exam.getListExams();
+
+        for (Exam e : list) {
+            System.out.println(e.getTest().getTestCode() + " " + e.getEx_quesIDs());
+        }
+    }
+
 }

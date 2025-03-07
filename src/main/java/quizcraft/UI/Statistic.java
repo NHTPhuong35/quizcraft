@@ -49,12 +49,12 @@ public class Statistic extends JPanel {
     }
 
     private void loadTestData() {
-        ArrayList<Test> testList = testBLL.getTestsWithResults();
-        for (Test test : testList) {
-            String display = test.getTestCode() + " - " + test.getTestTitle();
-            testMap.put(display, test.getTestCode());
-            cbTest.addItem(display);
-        }
+//        ArrayList<Test> testList = testBLL.getTestsWithResults();
+//        for (Test test : testList) {
+//            String display = test.getTestCode() + " - " + test.getTestTitle();
+//            testMap.put(display, test.getTestCode());
+//            cbTest.addItem(display);
+//        }
     }
 
     private void updateCharts() {

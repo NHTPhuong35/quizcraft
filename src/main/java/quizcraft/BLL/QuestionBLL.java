@@ -5,6 +5,7 @@
 package quizcraft.BLL;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -103,32 +104,65 @@ public class QuestionBLL {
         return list;
     }
 
-    public String randomQuestions(int easy, int medium, int hard, ArrayList<Question> dsQuestion) {
-        ArrayList<Question> selectedQuestions = new ArrayList<>();
-        Random rand = new Random();
-
-        // Lọc danh sách câu hỏi theo từng cấp độ
-        List<Question> easyQuestions = dsQuestion.stream().filter(q -> "easy".equals(q.getqLevel())).collect(Collectors.toList());
-        List<Question> mediumQuestions = dsQuestion.stream().filter(q -> "medium".equals(q.getqLevel())).collect(Collectors.toList());
-        List<Question> hardQuestions = dsQuestion.stream().filter(q -> "diff".equals(q.getqLevel())).collect(Collectors.toList());
-
-        // Chọn câu hỏi ngẫu nhiên theo số lượng yêu cầu
-        selectRandomQuestions(easyQuestions, easy, selectedQuestions, rand);
-        selectRandomQuestions(mediumQuestions, medium, selectedQuestions, rand);
-        selectRandomQuestions(hardQuestions, hard, selectedQuestions, rand);
-
-        // Trả về danh sách ID câu hỏi đã chọn
-        return selectedQuestions.stream()
-                .map(q -> String.valueOf(q.getqID()))
-                .collect(Collectors.joining(","));
+    public ArrayList<Question> getQuestionbyID(int id) {
+        QuestionDAL dal = new QuestionDAL();
+        ArrayList<Question> listQuestionByID = new ArrayList<>();
+        ArrayList<Question> list = dal.readQuestions();
+        for (Question q : list) {
+            if (q.getqTopicID() == id) {
+                listQuestionByID.add(q);
+            }
+        }
+        return listQuestionByID;
     }
 
-    private void selectRandomQuestions(List<Question> source, int count, List<Question> target, Random rand) {
-        for (int i = 0; i < count && !source.isEmpty(); i++) {
-            int randomIndex = rand.nextInt(source.size());
-            target.add(source.get(randomIndex));
-            source.remove(randomIndex);
+    public String randomQuestions(List<Test_structure> listTestStructure) {
+        StringBuilder result = new StringBuilder();
+        QuestionBLL questionBLL = new QuestionBLL();
+        for (Test_structure testStructure : listTestStructure) {
+            ArrayList<Question> listQuestion = questionBLL.getQuestionbyID(testStructure.getTpID());
+            int easy = testStructure.getNum_easy();
+            int medium = testStructure.getNum_medium();
+            int diff = testStructure.getNum_diff();
+
+            // Tạo danh sách câu hỏi theo mức độ
+            List<Question> easyQuestions = new ArrayList<>();
+            List<Question> mediumQuestions = new ArrayList<>();
+            List<Question> diffQuestions = new ArrayList<>();
+
+            for (Question q : listQuestion) {
+                if (q.getqLevel().equals("Dễ")) {
+                    easyQuestions.add(q);
+                } else if (q.getqLevel().equals("Trung bình")) {
+                    mediumQuestions.add(q);
+                } else if (q.getqLevel().equals("Khó")) {
+                    diffQuestions.add(q);
+                }
+            }
+
+            // Trộn ngẫu nhiên danh sách câu hỏi
+            Collections.shuffle(easyQuestions);
+            Collections.shuffle(mediumQuestions);
+            Collections.shuffle(diffQuestions);
+
+            // Chọn câu hỏi theo số lượng yêu cầu
+            List<Question> selectedQuestions = new ArrayList<>();
+            selectedQuestions.addAll(easyQuestions.stream().limit(easy).collect(Collectors.toList()));
+            selectedQuestions.addAll(mediumQuestions.stream().limit(medium).collect(Collectors.toList()));
+            selectedQuestions.addAll(diffQuestions.stream().limit(diff).collect(Collectors.toList()));
+
+            // Ghép danh sách ID câu hỏi vào chuỗi kết quả
+            if (!selectedQuestions.isEmpty()) {
+                if (result.length() > 0) {
+                    result.append(",");
+                }
+                result.append(selectedQuestions.stream()
+                        .map(q -> String.valueOf(q.getqID()))
+                        .collect(Collectors.joining(",")));
+            }
         }
+
+        return result.toString();
     }
 
     public ArrayList<Question> getQuestionAnsById(String ids) {
@@ -186,6 +220,21 @@ public class QuestionBLL {
         }
 
         return filteredQuestions;
+    }
+
+    public static void main(String[] agrs) {
+        QuestionBLL bll = new QuestionBLL();
+//        ArrayList<Question> list = bll.getQuestionbyID(17);
+//       
+//        for(Question q: list){
+//            System.out.println(q.getqContent());
+//        }
+        ArrayList<Test_structure> listTestStructure = new ArrayList<>();
+        Test_structure t1 = new Test_structure("testCodeT", 14, 1, 1, 0);
+        Test_structure t2 = new Test_structure("testCodeT", 17, 1, 0, 0);
+        listTestStructure.add(t1);
+        listTestStructure.add(t2);
+        System.out.println("Chuoi" +  bll.randomQuestions(listTestStructure));
     }
 
 }

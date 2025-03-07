@@ -238,20 +238,12 @@ public class QuizGUI extends JFrame {
         }
 
         Question q = listQuestion.get(currentQuestionIndex);
-        String qLevel = switch (q.getqLevel()) {
-            case "easy" ->
-                "Dễ";
-            case "medium" ->
-                "Trung bình";
-            default ->
-                "Khó";
-        };
 
         JPanel questionPanel = new JPanel(new BorderLayout());
         questionPanel.setBackground(Color.WHITE);
 
         JLabel lbQuestion = new JLabel("Câu " + (currentQuestionIndex + 1) + ": "
-                + q.getqContent() + " (" + qLevel + ")");
+                + q.getqContent() + " (" + q.getqLevel() + ")");
         lbQuestion.setFont(new Font("Segoe UI", Font.PLAIN, 18));
         questionPanel.add(lbQuestion, BorderLayout.NORTH);
 

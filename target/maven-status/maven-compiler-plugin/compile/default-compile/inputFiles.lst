@@ -10,6 +10,8 @@ C:\Java\quizcraft\src\main\java\quizcraft\BLL\Result.java
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\ResultBLL.java
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\StatisticBLL.java
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\Test.java
+C:\Java\quizcraft\src\main\java\quizcraft\BLL\Test_structure.java
+C:\Java\quizcraft\src\main\java\quizcraft\BLL\Test_structureBLL.java
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\TestBLL.java
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\Topic.java
 C:\Java\quizcraft\src\main\java\quizcraft\BLL\TopicBLL.java
@@ -22,6 +24,7 @@ C:\Java\quizcraft\src\main\java\quizcraft\DAL\LogDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\QuestionDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\ResultDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\StatisticDAL.java
+C:\Java\quizcraft\src\main\java\quizcraft\DAL\Test_structureDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\TestDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\TopicDAL.java
 C:\Java\quizcraft\src\main\java\quizcraft\DAL\UserDAL.java

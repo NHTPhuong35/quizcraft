@@ -88,9 +88,9 @@ public class ResultGUI extends JPanel{
             };
             table.setEnabled(false);
 
-//        UserBLL userBLL = new UserBLL();
-//        ArrayList<User> list = userBLL.getList();
-            addDataInTable(listTest, listResult);
+        UserBLL userBLL = new UserBLL();
+        ArrayList<User> list = userBLL.getList();
+//            addDataInTable(listTest, listResult);
             // css cho Header cua Table
             cssHeaderTable(table.getTableHeader());
             //css cho rows cua table
@@ -106,29 +106,29 @@ public class ResultGUI extends JPanel{
 
     }
 
-    public void addDataInTable(ArrayList<Test> listTest, ArrayList<Result> listResult) {
-        Vector data;
-        tableModel.setRowCount(0);
-        for (Result r : this.listResult) {
-            data = new Vector();
-            for (Test t : listTest) {
-                if (r.getTestCode().equals(t.getTestCode())) {
-                    int total = t.getNum_easy() + t.getNum_medium() + t.getNum_diff();
-                    data.add(r.getRs_num());
-                    data.add(t.getTestTitle());
-                    data.add(t.getTestTime());
-                    data.add(t.getTestDate());
-                    data.add(total);
-                    data.add(sdf.format(r.getRs_date()));
-                    data.add(r.getRs_mark() + "/" + total);
-                    tableModel.addRow(data);
-                    break;
-                }
-            }
-        }
-        table.setModel(tableModel);
-        tableModel.fireTableDataChanged();
-    }
+//    public void addDataInTable(ArrayList<Test> listTest, ArrayList<Result> listResult) {
+//        Vector data;
+//        tableModel.setRowCount(0);
+//        for (Result r : this.listResult) {
+//            data = new Vector();
+//            for (Test t : listTest) {
+//                if (r.getTestCode().equals(t.getTestCode())) {
+//                    int total = t.getNum_easy() + t.getNum_medium() + t.getNum_diff();
+//                    data.add(r.getRs_num());
+//                    data.add(t.getTestTitle());
+//                    data.add(t.getTestTime());
+//                    data.add(t.getTestDate());
+//                    data.add(total);
+//                    data.add(sdf.format(r.getRs_date()));
+//                    data.add(r.getRs_mark() + "/" + total);
+//                    tableModel.addRow(data);
+//                    break;
+//                }
+//            }
+//        }
+//        table.setModel(tableModel);
+//        tableModel.fireTableDataChanged();
+//    }
 
     private void cssHeaderTable(JTableHeader header) {
         header.setBackground(values.color_chinese_violet);
@@ -172,20 +172,20 @@ public class ResultGUI extends JPanel{
 
         }
 
-        TestBLL tBLL = new TestBLL();
-        listTest = tBLL.getList();
-        Iterator<Test> iterator1 = listTest.iterator();
+//        TestBLL tBLL = new TestBLL();
+//        listTest = tBLL.getList();
+//        Iterator<Test> iterator1 = listTest.iterator();
 
-        while (iterator1.hasNext()) {
-            Test u = iterator1.next();
-            if (listTestCodeByUserID.contains(u.getTestCode())) {
-                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
-                        .replace("  ", " ")
-                        .trim();
-            } else {
-                iterator1.remove();
-            }
-        }
+//        while (iterator1.hasNext()) {
+//            Test u = iterator1.next();
+//            if (listTestCodeByUserID.contains(u.getTestCode())) {
+//                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
+//                        .replace("  ", " ")
+//                        .trim();
+//            } else {
+//                iterator1.remove();
+//            }
+//        }
     }
 
 }
