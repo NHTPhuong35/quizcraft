@@ -70,6 +70,7 @@ public class TestBLL {
         return list;
     }
     
+    //Danh sách cái cấu trúc bài thi có result
     public ArrayList<Test> getTestsWithResults() {
         TestDAL dal = new TestDAL();
         return dal.getTestsWithResults();

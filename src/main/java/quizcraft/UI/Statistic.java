@@ -59,7 +59,7 @@ public class Statistic extends JPanel {
 
     private void updateCharts() {
         chartPanel.removeAll();
-        String selectedTest = (String) cbTest.getSelectedItem();
+        String selectedTest = (String) cbTest.getSelectedItem(); //TestCode - testTitile
         if (selectedTest == null) return;
         String testCode = testMap.get(selectedTest);
 
@@ -72,6 +72,7 @@ public class Statistic extends JPanel {
         chartPanel.repaint();
     }
 
+    //Biểu đồ cột (BarChart) – Thống kê số lượt thi theo mã đề
     private ChartPanel createBarChart(String testCode) {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         Map<String, Integer> data = statisticBLL.getExamAttempts(testCode);
@@ -84,6 +85,7 @@ public class Statistic extends JPanel {
         return new ChartPanel(chart);
     }
 
+    //Biểu đồ cột xếp chồng (StackedBarChart) – Thống kê số lượng thí sinh đạt/không đạt theo mã đề
     private ChartPanel createStackedBarChart(String testCode) {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         Map<String, int[]> data = statisticBLL.getPassFailCounts(testCode);
@@ -97,18 +99,20 @@ public class Statistic extends JPanel {
         return new ChartPanel(chart);
     }
 
+    //Biểu đồ đường (LineChart) – Trung bình số lần thi của từng mã đề
     private ChartPanel createLineChart(String testCode) {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         Map<String, Double> data = statisticBLL.getRetakeRates(testCode);
         for (Map.Entry<String, Double> entry : data.entrySet()) {
-            dataset.addValue(entry.getValue(), "Số lần thi lại trung bình", entry.getKey());
+            dataset.addValue(entry.getValue(), "Số lần thi trung bình", entry.getKey());
         }
         JFreeChart chart = ChartFactory.createLineChart(
-            "Số lần thi lại trung bình", "Mã đề", "Lần thi lại",
+            "Số lần thi trung bình", "Mã đề", "Lần thi",
             dataset, PlotOrientation.VERTICAL, false, true, false);
         return new ChartPanel(chart);
     }
 
+    //Biểu đồ tròn (PieChart) – Tỷ lệ đạt/không đạt.
     private ChartPanel createPieChart(String testCode) {
         DefaultPieDataset dataset = new DefaultPieDataset();
         Map<String, int[]> data = statisticBLL.getPassFailCounts(testCode);
