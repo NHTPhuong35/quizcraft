@@ -20,10 +20,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import quizcraft.BLL.Exam;
@@ -68,7 +70,7 @@ public class ExamListGUI extends JPanel {
 
     private void loadExamData() {
         gridPanel.removeAll();
-        ArrayList<Exam> list = examBLL.listExams();
+        ArrayList<Exam> list = examBLL.listUserExams();
         SimpleDateFormat outputFormat = new SimpleDateFormat("dd-MM-yyyy");
         ResultBLL resultBLL = new ResultBLL();
 
@@ -98,6 +100,7 @@ public class ExamListGUI extends JPanel {
     }
 
     private JPanel createJPanel(String exCode, String title, String time, int limit, String date, String ex_quesIDs) {
+
         JPanel pn = new JPanel();
         pn.setPreferredSize(new Dimension(300, 150)); // Đảm bảo kích thước cố định
         pn.setMaximumSize(new Dimension(300, 150));
@@ -118,8 +121,10 @@ public class ExamListGUI extends JPanel {
         lblTitle.setForeground(Color.BLACK);
         lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        ResultBLL resultBLL = new ResultBLL();
+        int countE = resultBLL.getCountResultExam(UserID, exCode);
         JLabel lblTime = createJLabel(time + " phút", Font.PLAIN, 14, Color.DARK_GRAY);
-        JLabel lblLimit = createJLabel(limit + " lượt", Font.PLAIN, 14, Color.DARK_GRAY);
+        JLabel lblLimit = createJLabel(countE + "/"+ limit + " lượt", Font.PLAIN, 14, Color.DARK_GRAY);
         JLabel lblDate = createJLabel(date, Font.PLAIN, 14, new Color(102, 51, 0));
 
         JLabel lblEx_quesIDs = new JLabel(ex_quesIDs);
@@ -169,4 +174,5 @@ public class ExamListGUI extends JPanel {
         lbl.setToolTipText(txt);
         return lbl;
     }
+
 }

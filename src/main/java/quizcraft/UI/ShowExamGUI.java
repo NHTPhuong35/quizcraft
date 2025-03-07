@@ -27,6 +27,7 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import quizcraft.BLL.Answer;
 import quizcraft.BLL.Question;
@@ -147,15 +148,7 @@ public class ShowExamGUI extends JFrame {
 
     private void showAllQuestions() {
         for (int i = 0; i < questionList.size(); i++) {
-            Question q = questionList.get(i);
-            String qLevel = switch (q.getqLevel()) {
-                case "easy" ->
-                    "Dễ";
-                case "medium" ->
-                    "Trung bình";
-                default ->
-                    "Khó";
-            };
+            Question q = questionList.get(i);          
 
             // Panel chứa toàn bộ câu hỏi và đáp án
             JPanel questionWrapper = new JPanel();
@@ -170,7 +163,7 @@ public class ShowExamGUI extends JFrame {
             questionPanel.setBackground(Color.WHITE);
             questionPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            JLabel lbQuestion = new JLabel("Câu " + (i + 1) + ": " + q.getqContent() + " (" + qLevel + ")");
+            JLabel lbQuestion = new JLabel("Câu " + (i + 1) + ": " + q.getqContent() + " (" + q.getqLevel() + ")");
             lbQuestion.setFont(new Font("Segoe UI", Font.PLAIN, 17));
             lbQuestion.setAlignmentX(Component.LEFT_ALIGNMENT);
             questionPanel.add(lbQuestion);

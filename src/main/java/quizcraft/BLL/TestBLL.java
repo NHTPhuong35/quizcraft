@@ -10,32 +10,22 @@ import java.util.ArrayList;
 import quizcraft.DAL.TestDAL;
 
 public class TestBLL {
-    private ArrayList<Test> list;
-    public TestBLL(){
-        TestDAL tDAL = new TestDAL();
-        list = tDAL.readListTest();
+
+    private ArrayList<Test> listTest;
+
+    public TestBLL() {
+        listTest = new ArrayList<>();
+        init();
     }
-    public void creatTest(Test test, String tpIDS) {
+
+    private void init() {
         TestDAL dal = new TestDAL();
-        String[] tpIDArray = tpIDS.split(",");
-        try {
-            Test newTest = new Test(
-                    test.getTestID(),
-                    test.getTestID() + "_" + tpIDS,
-                    test.getTestTitle(),
-                    test.getTestTime(),
-                    Integer.parseInt(tpIDArray[0]),
-                    test.getNum_easy(),
-                    test.getNum_medium(),
-                    test.getNum_diff(),
-                    test.getTestLimit(),
-                    test.getTestDate(),
-                    test.getTestStatus()
-            );
-            dal.createTest(newTest);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        listTest = dal.readListTest();
+    }
+
+    public void createTest(Test t) {
+        TestDAL dal = new TestDAL();
+        dal.createTest(t);
     }
 
     public int getCreateID() {
@@ -45,11 +35,21 @@ public class TestBLL {
         return (id == 0) ? 1 : id;
     }
 
+    public String createNewTestCode() {
+        TestDAL dal = new TestDAL();
+        String maxTestCode = dal.getMaxTestCode();
+        if (maxTestCode.isEmpty()) {
+            return "test1";
+        }
+        int number = Integer.parseInt(maxTestCode.substring(4));
+        return "test" + (number + 1);
+    }
+
     public void updateStatus(int testID, int t) {
         TestDAL dal = new TestDAL();
         dal.updateStatus(testID, t);
     }
-    
+
     public void updateExpiredTestsStatus() {
         TestDAL dal = new TestDAL();
         ArrayList<Test> list = dal.readListTest();
@@ -65,13 +65,18 @@ public class TestBLL {
             }
         }
     }
-    
-    public ArrayList<Test> getList(){
-        return list;
+
+    public ArrayList<Test> getList() {
+        return listTest;
     }
-    
+
     public ArrayList<Test> getTestsWithResults() {
         TestDAL dal = new TestDAL();
         return dal.getTestsWithResults();
+    }
+
+    public static void main(String[] agrs) {
+        TestBLL bll = new TestBLL();
+//        bll.c
     }
 }

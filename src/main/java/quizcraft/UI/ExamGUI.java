@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -26,13 +27,13 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import quizcraft.BLL.Exam;
 import quizcraft.BLL.ExamBLL;
 import quizcraft.BLL.TestBLL;
-
 
 public class ExamGUI extends JPanel {
 
@@ -121,7 +122,9 @@ public class ExamGUI extends JPanel {
         setupTableMouseListener();
 
         ExamBLL examBLL = new ExamBLL();
-        ArrayList<Exam> list = examBLL.listAll();
+        ArrayList<Exam> list = examBLL.getListExams();
+        System.out.println("vao : " + list.size());
+
         addDataInTable(list);
         // css cho Header cua Table
         cssHeaderTable(table.getTableHeader());
@@ -155,7 +158,7 @@ public class ExamGUI extends JPanel {
 
     public void reload() {
         ExamBLL examBLL = new ExamBLL();
-        ArrayList<Exam> ds = examBLL.listAll();
+        ArrayList<Exam> ds = examBLL.getListExams();
         dtm.setRowCount(0);
         for (Exam e : ds) {
             String status = e.getTest().getTestStatus() == 1 ? "Hiển thị" : (e.getTest().getTestStatus() == 2 ? "In" : "Ẩn");
@@ -274,13 +277,14 @@ public class ExamGUI extends JPanel {
     private void printExam() {
         int row = table.getSelectedRow();
         if (row != -1) {
+            String order = (String) table.getModel().getValueAt(row, 0);
             String title = (String) table.getModel().getValueAt(row, 1);
             String ex_quesIDs = (String) table.getModel().getValueAt(row, 6);
             String strTime = (String) table.getModel().getValueAt(row, 3);
             strTime = strTime.substring(0, strTime.length() - 5);
 
             ExportExam exportExam = new ExportExam();
-            exportExam.ExportExamToDocx(title, strTime, ex_quesIDs);
+            exportExam.ExportExamToDocx(title + " " + order, strTime, ex_quesIDs);
             JOptionPane.showMessageDialog(null, "In đề thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -288,4 +292,5 @@ public class ExamGUI extends JPanel {
     private void handleCreate() {
         new AddExamGUI(ExamGUI.this);
     }
+
 }
