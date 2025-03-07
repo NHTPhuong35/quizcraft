@@ -5,6 +5,7 @@ D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ResultGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\ResultBLL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\User.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\CenterHome.java
+D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Test_structure.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Topic.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\TestDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\CircleButton.java
@@ -17,6 +18,7 @@ D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\InputTypeText.
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\TopicDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\ResultDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Question.java
+D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Test_structureBLL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ExamGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\values.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ExportExam.java
@@ -34,6 +36,7 @@ D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Answer.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\CustomerAlert.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\UsersGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ShowExamGUI.java
+D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\DAL\Test_structureDAL.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\TopicGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\UI\ExamListGUI.java
 D:\thanhphuong\N3_HK2\XDPMPL\quizcraft\src\main\java\quizcraft\BLL\Log.java
