@@ -33,13 +33,13 @@ public class ExamDAL extends ConnectDatabase {
             e.printStackTrace();
         }
     }
-
-    public ArrayList<Exam> listAll() {
+    
+    public ArrayList<Exam> ListExams() {
         ArrayList<Exam> list = new ArrayList<>();
         try {
             connect();
-            String sql = "SELECT t.testID, t.testCode, t.testTitle, t.testTime, t.tpID, "
-                    + "t.num_easy, t.num_medium, t.num_diff, t.testLimit, t.testDate, t.testStatus, "
+            String sql = "SELECT t.testID, t.testCode, t.testTitle, t.testTime, "
+                    + "t.testLimit, t.testDate, t.testStatus, "
                     + "e.exOrder, e.exCode, e.ex_quesIDs "
                     + "FROM test t "
                     + "LEFT JOIN exams e ON t.testCode = e.testCode";
@@ -50,10 +50,6 @@ public class ExamDAL extends ConnectDatabase {
                         rs.getString("testCode"),
                         rs.getString("testTitle"),
                         rs.getInt("testTime"),
-                        rs.getInt("tpID"),
-                        rs.getInt("num_easy"),
-                        rs.getInt("num_medium"),
-                        rs.getInt("num_diff"),
                         rs.getInt("testLimit"),
                         rs.getDate("testDate"),
                         rs.getInt("testStatus"));
@@ -65,5 +61,13 @@ public class ExamDAL extends ConnectDatabase {
             e.printStackTrace();
         }
         return list;
+    }
+    
+    public static void main(String[] agrs){
+        ExamDAL dal = new ExamDAL();
+        ArrayList<Exam> list = dal.ListExams();
+        for(Exam e : list){
+            System.out.println(e.getTest().getTestTitle() + " " + e.getEx_quesIDs());
+        }
     }
 }

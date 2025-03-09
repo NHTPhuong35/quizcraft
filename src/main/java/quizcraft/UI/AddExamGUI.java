@@ -9,6 +9,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -38,15 +39,19 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.PopupMenuListener;
 import quizcraft.BLL.Exam;
 import quizcraft.BLL.ExamBLL;
-import quizcraft.BLL.Question;
 import quizcraft.BLL.QuestionBLL;
 import quizcraft.BLL.Test;
 import quizcraft.BLL.TestBLL;
+import quizcraft.BLL.Test_structure;
+import quizcraft.BLL.Test_structureBLL;
 import quizcraft.BLL.Topic;
 import quizcraft.BLL.TopicBLL;
 
@@ -55,13 +60,16 @@ public class AddExamGUI extends JFrame {
     private JPanel pnHeader, pnMain;
     private JButton btnClose;
 
-    private JTextField tfTieuDe, tfChuDe, tfSLCauHoi, tfSLDeThi, tfLuotThi, tfDe, tfTB, tfKho;
+    private JTextField tfTieuDe, tfChuDe, tfSLCauHoi, tfSLDeThi, tfLuotThi;
     private JComboBox<String> cbTGian, cbTrThai;
     private JDateChooser dcNgayThi;
     private JPopupMenu popupMenu;
     private JPanel panelList;
     private Map<Integer, JCheckBox> checkBoxMap;
+    private Map<Integer, JPanel> inputPanelMap;
     private Map<Integer, List<Topic>> topicHierarchy;
+    private Map<Integer, JTextField[]> quantityFields;
+    private List<String> selectedTopics;
     private JButton btnAdd, btnPrint;
     private ExamGUI createExam;
 
@@ -103,13 +111,13 @@ public class AddExamGUI extends JFrame {
         pnHeader.add(btnClose, BorderLayout.EAST);
 
 //        -----------------------------------------------------
-        JLabel lblTieuDe = createJlabel("Tên đề thi");
+        JLabel lblTieuDe = createJlabel("Tên bài thi");
         tfTieuDe = createJTextField(200, 30);
         JPanel pnTieuDe = createJpanel(lblTieuDe, tfTieuDe);
 
         JLabel lblChuDe = createJlabel("Chủ đề");
         tfChuDe = new JTextField(30);
-        tfChuDe.setEditable(false);
+        tfChuDe.setEditable(true);
         tfChuDe.setBackground(Color.WHITE);
         tfChuDe.setBorder(BorderFactory.createLineBorder(Color.GRAY, 1));
         tfChuDe.setPreferredSize(new Dimension(200, 30));
@@ -120,21 +128,49 @@ public class AddExamGUI extends JFrame {
         popupMenu = new JPopupMenu();
         panelList = new JPanel();
         panelList.setLayout(new BoxLayout(panelList, BoxLayout.Y_AXIS));
+
         checkBoxMap = new HashMap<>();
+        inputPanelMap = new HashMap<>();
+        quantityFields = new HashMap<>();
         topicHierarchy = new TopicBLL().getTopicHierarchy();
-        // Lấy danh sách gốc (tpParent = 0)
+        selectedTopics = new ArrayList<>();
+
         List<Topic> rootTopics = topicHierarchy.getOrDefault(0, new ArrayList<>());
         rootTopics.sort(Comparator.comparing(Topic::getTpTitle));
 
         for (Topic topic : rootTopics) {
             addTopicToPanel(topic, 0);
         }
-        popupMenu.add(new JScrollPane(panelList));
+
+        JScrollPane scrollPane = new JScrollPane(panelList);
+        scrollPane.setPreferredSize(new Dimension(450, 300)); // Đặt kích thước vùng hiển thị
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        popupMenu.add(scrollPane);
+        popupMenu.addPopupMenuListener(new PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
+            }
+
+            @Override
+            public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
+                SwingUtilities.invokeLater(() -> validateSelection(null));
+            }
+
+            @Override
+            public void popupMenuCanceled(PopupMenuEvent e) {
+            }
+        });
 
         tfChuDe.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                popupMenu.show(tfChuDe, 0, tfChuDe.getHeight());
+                if (isTotalQuestionsValid()) {
+                    popupMenu.show(tfChuDe, 0, tfChuDe.getHeight());
+                } else {
+                    JOptionPane.showMessageDialog(null, "Vui lòng nhập số lượng câu hỏi hợp lệ trước!", "Thông báo", JOptionPane.WARNING_MESSAGE);
+                }
             }
         });
 
@@ -151,26 +187,6 @@ public class AddExamGUI extends JFrame {
         JLabel lblSLCauHoi = createJlabel("Số lượng câu hỏi");
         tfSLCauHoi = createJTextField(200, 30);
         JPanel pnSLCauHoi = createJpanel(lblSLCauHoi, tfSLCauHoi);
-
-        JLabel lblDe = createJlabel("Dễ");
-        tfDe = createJTextField(80, 30);
-        JPanel pnDe = createJpanel(lblDe, tfDe);
-
-        JLabel lblTB = createJlabel("Trung bình");
-        tfTB = createJTextField(80, 30);
-        JPanel pnTB = createJpanel(lblTB, tfTB);
-
-        JLabel lblKho = createJlabel("Khó");
-        tfKho = createJTextField(80, 30);
-        tfKho.setEditable(false);
-        JPanel pnKho = createJpanel(lblKho, tfKho);
-
-        JPanel pnLevel = new JPanel();
-        pnLevel.setBackground(Color.WHITE);
-        pnLevel.setLayout(new BoxLayout(pnLevel, BoxLayout.X_AXIS));
-        pnLevel.add(pnDe);
-        pnLevel.add(pnTB);
-        pnLevel.add(pnKho);
 
         JLabel lblNgayThi = createJlabel("Ngày thi");
         dcNgayThi = new JDateChooser();
@@ -221,34 +237,12 @@ public class AddExamGUI extends JFrame {
         pnBtn.add(Box.createRigidArea(new Dimension(10, 0)));
         pnBtn.add(btnPrint);
 
-        DocumentListener listener = new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                updateCheck();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                updateCheck();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                updateCheck();
-            }
-        };
-
-        tfSLCauHoi.getDocument().addDocumentListener(listener);
-        tfDe.getDocument().addDocumentListener(listener);
-        tfTB.getDocument().addDocumentListener(listener);
-
         pnMain.add(pnTieuDe);
+        pnMain.add(pnSLCauHoi);
         pnMain.add(pnChuDe);
         pnMain.add(pnNgayThi);
         pnMain.add(pnTGian);
         pnMain.add(pnSLDeThi);
-        pnMain.add(pnSLCauHoi);
-        pnMain.add(pnLevel);
         pnMain.add(pnLuotThi);
         pnMain.add(pnTrThai);
         pnMain.add(pnBtn);
@@ -292,198 +286,153 @@ public class AddExamGUI extends JFrame {
         return pn;
     }
 
-    private void updateCheck() {
-        try {
-            int slCauHoi = Integer.parseInt(tfSLCauHoi.getText().trim());
-            int de = Integer.parseInt(tfDe.getText().trim());
-            int tb = Integer.parseInt(tfTB.getText().trim());
-
-            if (de < 0 || tb < 0) {
-                JOptionPane.showMessageDialog(null, "Không hợp lệ", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                tfDe.setText("");
-                tfTB.setText("");
-                return;
-            }
-
-            if (de > slCauHoi) {
-                JOptionPane.showMessageDialog(null, "Số lượng câu dễ phải bé hơn hoặc bằng tổng số câu hỏi", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                tfDe.setText("");
-                return;
-            }
-
-            if (de + tb > slCauHoi) {
-                JOptionPane.showMessageDialog(null, "Phải bằng tổng số lượng câu hỏi", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                tfTB.setText("");
-                return;
-            }
-
-            int kho = slCauHoi - (de + tb);
-            tfKho.setText(kho < 0 ? "" : String.valueOf(kho));
-        } catch (NumberFormatException e) {
-            tfKho.setText("");
-        }
-    }
-
     private void handleClose() {
         dispose();
     }
 
     private void addTopicToPanel(Topic topic, int level) {
-        JCheckBox checkBox = new JCheckBox(topic.getTpTitle());
-        checkBox.setBorder(new EmptyBorder(0, level * 20, 0, 0)); // Lùi vào theo cấp
-        checkBoxMap.put(topic.getTpID(), checkBox);
-        panelList.add(checkBox);
-
-        checkBox.addActionListener((ActionEvent e) -> {
-            boolean isSelected = checkBox.isSelected();
-            selectChildren(topic.getTpID(), isSelected);
-            updateSelectedText();
-        });
-
         List<Topic> children = topicHierarchy.getOrDefault(topic.getTpID(), new ArrayList<>());
         children.sort(Comparator.comparing(Topic::getTpTitle));
+
+        JPanel itemPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        itemPanel.setPreferredSize(new Dimension(600, 30)); // Tăng chiều rộng
+
+        if (children.isEmpty()) { // Nếu không có con, hiển thị checkbox
+            JCheckBox checkBox = new JCheckBox(topic.getTpTitle());
+            checkBox.setBorder(new EmptyBorder(0, level * 20, 0, 0)); // Lùi đầu dòng theo cấp độ
+            checkBoxMap.put(topic.getTpID(), checkBox);
+
+            JLabel lblEasy = new JLabel("Dễ:");
+            JLabel lblMedium = new JLabel("TB:");
+            JLabel lblHard = new JLabel("Khó:");
+            JTextField easyField = new JTextField(3);
+            JTextField mediumField = new JTextField(3);
+            JTextField hardField = new JTextField(3);
+
+            // Ẩn ban đầu
+            lblEasy.setVisible(false);
+            lblMedium.setVisible(false);
+            lblHard.setVisible(false);
+            easyField.setVisible(false);
+            mediumField.setVisible(false);
+            hardField.setVisible(false);
+
+            itemPanel.add(checkBox);
+            itemPanel.add(lblEasy);
+            itemPanel.add(easyField);
+            itemPanel.add(lblMedium);
+            itemPanel.add(mediumField);
+            itemPanel.add(lblHard);
+            itemPanel.add(hardField);
+
+            inputPanelMap.put(topic.getTpID(), itemPanel);
+            quantityFields.put(topic.getTpID(), new JTextField[]{easyField, mediumField, hardField});
+            panelList.add(itemPanel);
+
+            checkBox.addActionListener((ActionEvent e) -> {
+                boolean selected = checkBox.isSelected();
+                lblEasy.setVisible(selected);
+                lblMedium.setVisible(selected);
+                lblHard.setVisible(selected);
+                easyField.setVisible(selected);
+                mediumField.setVisible(selected);
+                hardField.setVisible(selected);
+
+                // Nếu bỏ chọn -> Xóa dữ liệu
+                if (!selected) {
+                    easyField.setText("");
+                    mediumField.setText("");
+                    hardField.setText("");
+                }
+                updateSelectedText();
+                panelList.revalidate();
+                panelList.repaint();
+            });
+
+            DocumentListener documentListener = new DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    updateSelectedText();
+                }
+
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    updateSelectedText();
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    updateSelectedText();
+                }
+            };
+
+            easyField.getDocument().addDocumentListener(documentListener);
+            mediumField.getDocument().addDocumentListener(documentListener);
+            hardField.getDocument().addDocumentListener(documentListener);
+
+        } else { // Nếu có con, chỉ hiển thị tên topic cha
+            JLabel label = new JLabel(topic.getTpTitle());
+            label.setBorder(new EmptyBorder(0, level * 20, 0, 0)); // Lùi đầu dòng
+            itemPanel.add(label);
+            panelList.add(itemPanel);
+        }
+
         for (Topic child : children) {
             addTopicToPanel(child, level + 1);
         }
     }
 
-    private void selectChildren(int parentId, boolean isSelected) {
-        List<Topic> children = topicHierarchy.getOrDefault(parentId, new ArrayList<>());
-        for (Topic child : children) {
-            JCheckBox childCheckBox = checkBoxMap.get(child.getTpID());
-            if (childCheckBox != null) {
-                childCheckBox.setSelected(isSelected);
-                selectChildren(child.getTpID(), isSelected);
-            }
-        }
-    }
-
-    public String getSelectedTpIDs() {
-        StringBuilder selectedTpIDs = new StringBuilder();
-        for (Map.Entry<Integer, JCheckBox> entry : checkBoxMap.entrySet()) {
-            if (entry.getValue().isSelected()) {
-                if (selectedTpIDs.length() > 0) {
-                    selectedTpIDs.append(","); // Thêm dấu "," giữa các phần tử
-                }
-                selectedTpIDs.append(entry.getKey()); // Thêm TpID
-            }
-        }
-        return selectedTpIDs.toString(); // Trả về chuỗi TpID
-    }
-
     private void updateSelectedText() {
-        List<String> selectedItems = new ArrayList<>();
+        selectedTopics.clear();
+        List<String> displayItems = new ArrayList<>();
+
         for (Map.Entry<Integer, JCheckBox> entry : checkBoxMap.entrySet()) {
-            if (entry.getValue().isSelected()) {
-                selectedItems.add(entry.getValue().getText().strip());
+            int topicID = entry.getKey();
+            JCheckBox checkBox = entry.getValue();
+
+            if (checkBox.isSelected()) {
+                displayItems.add(checkBox.getText());
+                JTextField[] fields = quantityFields.get(topicID);
+                String easy = fields[0].getText().isEmpty() ? "0" : fields[0].getText();
+                String medium = fields[1].getText().isEmpty() ? "0" : fields[1].getText();
+                String hard = fields[2].getText().isEmpty() ? "0" : fields[2].getText();
+
+                String selectedInfo = topicID + "," + easy + "," + medium + "," + hard;
+                selectedTopics.add(selectedInfo);
             }
+
         }
-        tfChuDe.setText(String.join(", ", selectedItems));
+
+        tfChuDe.setText(String.join(", ", displayItems));
     }
 
-    private Test getInputData() {
-        String testTitle = tfTieuDe.getText().trim();
-        String strDe = tfDe.getText().trim();
-        String strTB = tfTB.getText().trim();
-        String strKho = tfKho.getText().trim();
-        String strSLDeThi = tfSLDeThi.getText().trim();
-        String strLimit = tfLuotThi.getText().trim();
-        String selectedTime = (String) cbTGian.getSelectedItem();
-        String strSLCauHoi = tfSLCauHoi.getText().trim();
-        String selectedStatus = (String) cbTrThai.getSelectedItem();
-        Date selectedDate = dcNgayThi.getDate();
-
-        // Kiểm tra dữ liệu rỗng
-        if (testTitle.isEmpty() || strDe.isEmpty() || strTB.isEmpty() || strKho.isEmpty()
-                || strSLDeThi.isEmpty() || strLimit.isEmpty() || selectedTime == null
-                || strSLCauHoi.isEmpty() || selectedStatus == null || selectedDate == null) {
-            JOptionPane.showMessageDialog(null, "Vui lòng nhập đầy đủ thông tin!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-            return null;
-        }
-
-        String timeValue = selectedTime.replace(" phút", "");
-
+    private boolean isTotalQuestionsValid() {
         try {
-            int testTime = Integer.parseInt(timeValue);
-            int num_easy = Integer.parseInt(strDe);
-            int num_medium = Integer.parseInt(strTB);
-            int num_diff = Integer.parseInt(strKho);
-            int testLimit = Integer.parseInt(strLimit);
-            int quantityQuestion = Integer.parseInt(strSLCauHoi);
-            int testStatus = selectedStatus.equals("Hiển thị") ? 1 : 0;
-
-            // Kiểm tra điều kiện hợp lệ
-            if (num_easy < 0 || num_medium < 0 || num_diff < 0) {
-                JOptionPane.showMessageDialog(null, "Số câu dễ, trung bình, khó phải ít nhất là 1!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                return null;
-            }
-            if (quantityQuestion < 1 || quantityQuestion > 40) {
-                JOptionPane.showMessageDialog(null, "Số lượng câu hỏi phải từ 1 đến 40!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                return null;
-            }
-            if (testLimit < 1 || testLimit > 5) {
-                JOptionPane.showMessageDialog(null, "Số lượt thi phải từ 1 đến 5!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                return null;
-            }
-            if (quantityQuestion != (num_easy + num_medium + num_diff)) {
-                JOptionPane.showMessageDialog(null, "Số lượng câu hỏi phải bằng tổng số câu dễ, trung bình và khó!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                return null;
-            }
-
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            String date = sdf.format(selectedDate);
-            int testID = new TestBLL().getCreateID();
-
-            return new Test(testID, testTitle, testTime, num_easy, num_medium, num_diff, testLimit, java.sql.Date.valueOf(date), testStatus);
+            int totalQuestions = Integer.parseInt(tfSLCauHoi.getText().trim());
+            return totalQuestions > 0;
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(null, "Vui lòng nhập số hợp lệ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-            return null;
+            return false;
         }
     }
 
-    private void processTest(Test test, boolean isPrint) {
-        if (test == null) {
+    private void validateSelection(ActionEvent e) {
+        int totalQuestions;
+        try {
+            totalQuestions = Integer.parseInt(tfSLCauHoi.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Vui lòng nhập số nguyên hợp lệ cho tổng số câu hỏi!", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        String tpIDs = getSelectedTpIDs();
-        ExamBLL examBLL = new ExamBLL();
-        QuestionBLL questionBLL = new QuestionBLL();
-        TestBLL testBLL = new TestBLL();
-        testBLL.creatTest(test, tpIDs);
 
-        ArrayList<Question> dsQuestion = questionBLL.getListQuestion(tpIDs);
-        String testCode = test.getTestID() + "_" + tpIDs;
+        int sum = selectedTopics.stream().mapToInt(topic -> {
+            String[] parts = topic.split(",");
+            return Integer.parseInt(parts[1]) + Integer.parseInt(parts[2]) + Integer.parseInt(parts[3]);
+        }).sum();
 
-        for (int i = 0; i < Integer.parseInt(tfSLDeThi.getText().trim()); i++) {
-            char idE = (char) ('A' + i);
-            String examCode = testCode + idE;
-            ArrayList<Question> tmpQuestionList = new ArrayList<>(dsQuestion);
-            String questionIDs = questionBLL.randomQuestions(test.getNum_easy(), test.getNum_medium(), test.getNum_diff(), tmpQuestionList);
-            Exam exam = new Exam(testCode, String.valueOf(idE), examCode, questionIDs);
-            examBLL.createExam(exam);
-
-            if (isPrint) {
-                new ShowExamGUI(test.getTestTitle() + " " + exam.getExOrder(), test.getTestTime(), exam.getEx_quesIDs(), test.getTestStatus());
-            }
+        if (sum != totalQuestions) {
+            JOptionPane.showMessageDialog(this, "Tổng số câu hỏi đã nhập không đúng!", "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
-        resetFields();
-    }
 
-    private void handleAdd() {
-        Test test = getInputData();
-        if (test != null) {
-            processTest(test, false);
-            createExam.reload();
-        }
-    }
-
-    private void handlePrint() {
-        Test test = getInputData();
-        if (test != null) {
-            test.setTestStatus(2);
-            processTest(test, true);
-            createExam.reload();
-        }
     }
 
     private void resetFields() {
@@ -492,9 +441,6 @@ public class AddExamGUI extends JFrame {
         tfSLCauHoi.setText("");
         tfSLDeThi.setText("");
         tfLuotThi.setText("");
-        tfDe.setText("");
-        tfTB.setText("");
-        tfKho.setText("");
         cbTGian.setSelectedIndex(0);
         cbTrThai.setSelectedIndex(0);
         dcNgayThi.setDate(Calendar.getInstance().getTime());
@@ -502,5 +448,106 @@ public class AddExamGUI extends JFrame {
             checkBox.setSelected(false);
         }
         tfTieuDe.requestFocusInWindow();
+    }
+
+    private Test getTest() {
+        String testTitle = tfTieuDe.getText().trim();
+        String strSLDeThi = tfSLDeThi.getText().trim();
+        String strLimit = tfLuotThi.getText().trim();
+        String selectedTime = (String) cbTGian.getSelectedItem();
+        String strSLCauHoi = tfSLCauHoi.getText().trim();
+        String selectedStatus = (String) cbTrThai.getSelectedItem();
+        Date selectedDate = dcNgayThi.getDate();
+
+        // Kiểm tra dữ liệu rỗng
+        if (testTitle.isEmpty() || strSLDeThi.isEmpty() || strLimit.isEmpty() || selectedTime == null
+                || strSLCauHoi.isEmpty() || selectedStatus == null || selectedDate == null) {
+            JOptionPane.showMessageDialog(null, "Vui lòng nhập đầy đủ thông tin!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+        String timeValue = selectedTime.replace(" phút", "");
+        try {
+            int testTime = Integer.parseInt(timeValue);
+            int testLimit = Integer.parseInt(strLimit);
+            int quantityQuestion = Integer.parseInt(strSLCauHoi);
+            int testStatus = selectedStatus.equals("Hiển thị") ? 1 : 0;
+
+            if (quantityQuestion < 1 || quantityQuestion > 40) {
+                JOptionPane.showMessageDialog(null, "Số lượng câu hỏi phải từ 1 đến 40!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                return null;
+            }
+            if (testLimit < 1 || testLimit > 5) {
+                JOptionPane.showMessageDialog(null, "Số lượt thi phải từ 1 đến 5!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                return null;
+            }
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String date = sdf.format(selectedDate);
+
+            TestBLL testBLL = new TestBLL();
+            int idTest = testBLL.getCreateID();
+            String testCodeT = testBLL.createNewTestCode();
+            return new Test(idTest, testCodeT, testTitle, testTime, testLimit, java.sql.Date.valueOf(date), testStatus);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Vui lòng nhập số hợp lệ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+    }
+
+    private void processTest(Test t, boolean isPrint) {
+        if (t == null) {
+            return;
+        }
+        System.out.println("Test: " + t.getTestTitle() + " " + t.getTestDate());
+        QuestionBLL questionBLL = new QuestionBLL();
+        TestBLL testBLL = new TestBLL();
+        Test_structureBLL test_structureBLL = new Test_structureBLL();
+        ExamBLL examBLL = new ExamBLL();
+
+        testBLL.createTest(t);
+        
+        ArrayList<Test_structure> listTestStructure = new ArrayList<>();
+        for (String s : selectedTopics) {
+            String[] parts = s.split(",");
+
+            if (parts.length >= 4) {
+                int tpID = Integer.parseInt(parts[0]);
+                int num_easy = Integer.parseInt(parts[1]);
+                int num_medium = Integer.parseInt(parts[2]);
+                int num_diff = Integer.parseInt(parts[3]);
+                Test_structure str = new Test_structure(t.getTestCode(), tpID, num_easy, num_medium, num_diff);
+                test_structureBLL.createTestStructure(str);
+                listTestStructure.add(str);
+                System.out.println("Test_struc" + str.getTpID());
+            }
+        }
+        for (int i = 0; i < Integer.parseInt(tfSLDeThi.getText()); i++) {
+            char idE = (char) ('A' + i);
+            String exCode = t.getTestCode() + idE;
+            String ex_quesIDs = questionBLL.randomQuestions(listTestStructure);
+            Exam e = new Exam(t.getTestCode(), idE + "", exCode, ex_quesIDs);
+            examBLL.createExam(e);
+            System.out.println(e.getExOrder() + " " + e.getEx_quesIDs());
+            if (isPrint) {
+                new ShowExamGUI(t.getTestTitle() + " " + e.getExOrder(), t.getTestTime(), e.getEx_quesIDs(), t.getTestStatus());
+            }
+        }
+        resetFields();
+    }
+
+    private void handleAdd() {
+       Test test = getTest();
+        if (test != null) {
+            processTest(test, false);
+            createExam.reload();
+        }
+    }
+    
+    private void handlePrint() {
+        Test test = getTest();
+        if (test != null) {
+            test.setTestStatus(2);
+            processTest(test, true);
+            createExam.reload();
+        }
     }
 }

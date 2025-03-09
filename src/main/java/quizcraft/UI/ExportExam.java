@@ -46,18 +46,10 @@ public class ExportExam {
 
             for (int i = 0; i < questionList.size(); i++) {
                 Question q = questionList.get(i);
-                String qLevel = switch (q.getqLevel()) {
-                    case "easy" ->
-                        "Dễ";
-                    case "medium" ->
-                        "Trung bình";
-                    default ->
-                        "Khó";
-                };
-
+        
                 XWPFParagraph questionParagraph = document.createParagraph();
                 XWPFRun runQuestion = questionParagraph.createRun();
-                runQuestion.setText("Câu " + (i + 1) + ": " + q.getqContent() + " (" + qLevel + ")");
+                runQuestion.setText("Câu " + (i + 1) + ": " + q.getqContent() + " (" + q.getqLevel() + ")");
                 runQuestion.setFontSize(14);
                 runQuestion.setBold(true);
 

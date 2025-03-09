@@ -687,7 +687,7 @@ public class TopicGUI extends JPanel implements MouseListener {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBackground(new Color(230, 230, 230));
         panel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        
+
         // Load hình ảnh
         ImageIcon imageIcon = new ImageIcon(getClass().getResource("/images/reqQuestions.png")); // Đường dẫn ảnh
         JLabel imageLabel = new JLabel(imageIcon);
@@ -703,7 +703,7 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         panel.add(label1);
         panel.add(label2);
-         panel.add(Box.createVerticalStrut(10)); // Khoảng cách giữa text và ảnh
+        panel.add(Box.createVerticalStrut(10)); // Khoảng cách giữa text và ảnh
         panel.add(imageLabel);
         panel.add(Box.createVerticalStrut(10)); // Khoảng cách giữa text và ảnh
         panel.add(label3);
@@ -1462,7 +1462,7 @@ public class TopicGUI extends JPanel implements MouseListener {
             if (result == JFileChooser.APPROVE_OPTION) {
                 File selectedFile = fileChooser.getSelectedFile();
                 ImageIcon icon = new ImageIcon(selectedFile.getAbsolutePath());
-                Image img = icon.getImage().getScaledInstance(300, 200, Image.SCALE_SMOOTH);
+                Image img = icon.getImage().getScaledInstance(160, 160, Image.SCALE_SMOOTH);
                 label.setIcon(new ImageIcon(img)); // Cập nhật ảnh vào JLabel
                 if (label == lblQuestionImage) {
                     imQuestion = (String) selectedFile.getName();
@@ -1471,6 +1471,9 @@ public class TopicGUI extends JPanel implements MouseListener {
                     pnQuestion.revalidate();
                     pnQuestion.repaint();
                 } else {
+                    img = icon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+                    label.setIcon(new ImageIcon(img));
+
                     for (int i = 0; i < lblAnswerImages.length; i++) {
                         if (label == lblAnswerImages[i]) {
                             imAnswers[i] = selectedFile.getName();
@@ -1609,7 +1612,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                 URL imageUrl = getClass().getResource("/images/" + question.getqPictures());
                 if (imageUrl != null) {
                     ImageIcon icon = new ImageIcon(imageUrl);
-                    Image iconImage = icon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+                    Image iconImage = icon.getImage().getScaledInstance(160, 160, Image.SCALE_SMOOTH);
                     lblQuestionImage.setIcon(new ImageIcon(iconImage));
 
                     pnQuestion.add(lblQuestionImage, BorderLayout.WEST);
@@ -1641,7 +1644,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                         URL answerImageUrl = getClass().getResource("/images/" + imAnswer);
                         if (answerImageUrl != null) {
                             ImageIcon iconAnswer = new ImageIcon(answerImageUrl);
-                            Image iconImageAnswer = iconAnswer.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+                            Image iconImageAnswer = iconAnswer.getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH);
                             lblAnswerImages[i].setIcon(new ImageIcon(iconImageAnswer));
                         } else {
                             System.out.println("Không tìm thấy ảnh đáp án: " + imAnswer);
