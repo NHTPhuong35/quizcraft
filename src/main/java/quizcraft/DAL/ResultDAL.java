@@ -39,7 +39,7 @@ public class ResultDAL extends ConnectDatabase {
                             rs.getString("exCode"),
                             rs.getString("rs_anwsers"),
                             rs.getInt("rs_mark"),
-                            new Date(rs.getTimestamp("rs_Date").getTime()) // Chuyển timestamp thành Date
+                            new Date(rs.getTimestamp("rs_date").getTime()) // Chuyển timestamp thành Date
                     );
                     list.add(s);
                 }
