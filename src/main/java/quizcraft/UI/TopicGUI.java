@@ -127,7 +127,7 @@ public class TopicGUI extends JPanel implements MouseListener {
         tree.setRootVisible(false);
         tBLL = new TopicBLL();
         qBLL = new QuestionBLL();
-        createTreeTopic(0, null);
+        createTreeTopic(1, null);
         tree.setCellRenderer(new CustomTreeCellRenderer());
         tree.putClientProperty("JTree.lineStyle", "None");
         tree.setToggleClickCount(1);
@@ -170,6 +170,7 @@ public class TopicGUI extends JPanel implements MouseListener {
             }
 
             private void handleRightClick(MouseEvent evt) {
+                System.out.println("chuot phai");
                 int row = tree.getRowForLocation(evt.getX(), evt.getY());
                 if (row != -1) {
                     tree.setSelectionRow(row);
@@ -181,6 +182,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                         showPopup(evt);
                     }
                 } else {
+                    System.out.println("vaooooooo");
                     showPopup(evt);
                 }
             }
@@ -390,6 +392,7 @@ public class TopicGUI extends JPanel implements MouseListener {
             popupMenu.getComponent(0).setEnabled(true); // Không cho tạo thư mục nếu có tập tin
             popupMenu.getComponent(1).setEnabled(false); // Không cho tạo tập tin nếu có thư mục
             popupMenu.getComponent(2).setEnabled(canPaste); // Chỉ bật Paste nếu đã Cut hoặc Copy
+            popupMenu.show(tree, evt.getX(), evt.getY());
         }
 
     }
@@ -425,7 +428,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                     return;
                 }
 
-                ArrayList<Topic> listByParentID = tBLL.getTopicsByParent((data != null) ? data.id : 0);
+                ArrayList<Topic> listByParentID = tBLL.getTopicsByParent((data != null) ? data.id : 1);
                 for (Topic t : listByParentID) {
                     if (t.getTpTitle().equalsIgnoreCase(name)) {
                         CustomerAlert c = new CustomerAlert("Tạo thất bại! Tên chủ đề đã tồn tại cùng cấp!", 2);
@@ -434,7 +437,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                 }
                 int tpID = tBLL.createTpID();
 
-                Topic t = new Topic(tpID, name, (data != null) ? data.id : 0);
+                Topic t = new Topic(tpID, name, (data != null) ? data.id : 1);
 
                 tBLL.add(t);
                 DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(t.getTpTitle(), t.getTpID(), t.getTpParent(), true));
