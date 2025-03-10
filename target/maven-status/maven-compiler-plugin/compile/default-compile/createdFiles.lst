@@ -25,7 +25,6 @@ quizcraft\DAL\StatisticDAL.class
 quizcraft\UI\CenterHome$2.class
 quizcraft\UI\WestMenu$1.class
 quizcraft\BLL\Answer.class
-quizcraft\UI\Statistic.class
 quizcraft\BLL\ExamBLL.class
 quizcraft\UI\TopicGUI$QuestionPanel$2.class
 quizcraft\UI\ExamListGUI.class
@@ -58,6 +57,7 @@ quizcraft\UI\QuizGUI$1.class
 quizcraft\UI\UsersGUI$2.class
 quizcraft\UI\ExamGUI$1.class
 quizcraft\BLL\Topic.class
+quizcraft\UI\StatisticUI.class
 quizcraft\UI\TopicGUI$CustomTreeCellRenderer.class
 quizcraft\DAL\ExamDAL.class
 quizcraft\UI\ResultGUI$1.class

@@ -75,10 +75,12 @@ public class QuestionDAL extends ConnectDatabase {
 
     public int addQuestion(Question question) {
         int generatedQID = -1;
-        String query = "INSERT INTO questions (qContent, qPictures, qTopicID, qLevel, qStatus) VALUES (?, ?, ?, ?, ?)";
+        String query = "INSERT INTO questions (qContent, qPictures, qTopicID, qLevel, qStatus) "
+                + "VALUES (?, ?, ?, ?, ?)";
         try {
             connect();
-            PreparedStatement ps = super.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = super.getConnection()
+                    .prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
 
             ps.setString(1, question.getqContent());
             ps.setString(2, question.getqPictures());
@@ -107,7 +109,9 @@ public class QuestionDAL extends ConnectDatabase {
     }
 
     public boolean addAnswer(int qID, Answer answer) {
-        String query = "INSERT INTO answers (qID, awContent, awPictures, isRight, awStatus) VALUES (?, ?, ?, ?, ?)";
+        String query = "INSERT INTO answers "
+            + "(qID, awContent, awPictures, isRight, awStatus) "
+                +"VALUES (?, ?, ?, ?, ?)";
         try {
             PreparedStatement ps = super.getConnection().prepareStatement(query);
             ps.setInt(1, qID);

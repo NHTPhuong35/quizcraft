@@ -196,6 +196,8 @@ public class TopicGUI extends JPanel implements MouseListener {
         rightPanel.setLayout(new BorderLayout());
         JLabel defaultLabel = new JLabel("Chọn câu hỏi để xem chi tiết", SwingConstants.CENTER);
         rightPanel.add(defaultLabel, BorderLayout.CENTER);
+        rightPanel.setBackground(values.color_light_snow);
+        rightPanel.setOpaque(true);
 
         // Bọc JPanel trong JScrollPane
         JScrollPane rightScrollPane = new JScrollPane(rightPanel);
@@ -466,8 +468,6 @@ public class TopicGUI extends JPanel implements MouseListener {
 
     public void createQuestion(Question q) {
         if (q != null) {
-            // Sau khi có danh sách câu hỏi, tạo node
-//            for (Question q : questions) {
             if (selectedNode != null) {
                 TreeNodeData parentData = (TreeNodeData) selectedNode.getUserObject();
 
@@ -475,13 +475,12 @@ public class TopicGUI extends JPanel implements MouseListener {
                 int qID = qBLL.addQuestion(q); //thêm câu hỏi
 
                 if (qID != -1) {
-                    DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(new TreeNodeData(qID, parentData.id, false));
+                    DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(
+                            new TreeNodeData(qID, parentData.id, false));
                     selectedNode.add(newNode);
                     ((DefaultTreeModel) tree.getModel()).reload(selectedNode);
                 }
             }
-
-//            }
         }
     }
 
@@ -666,7 +665,7 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         Object userObject = node.getUserObject();
         if (userObject instanceof TreeNodeData data) {
-            if (data.id == targetId) {
+            if (data.id == targetId && data.isFolder) {
                 return node; // Tìm thấy node cần tìm
             }
         }
@@ -695,11 +694,11 @@ public class TopicGUI extends JPanel implements MouseListener {
 
         JLabel label1 = new JLabel("Chọn file excel theo định dạng: <name>.xlsx");
         JLabel label2 = new JLabel("Dữ liệu cần tuân theo định dạng sau:");
-        JLabel label3 = new JLabel("- Câu hỏi, ID chủ đề, độ khó và STT câu đúng không được để trống.");
+        JLabel label3 = new JLabel("- Câu hỏi, Tên chủ đề, độ khó và STT câu đúng không được để trống.");
         JLabel label4 = new JLabel("- Chỉ chọn 1 trong 2 loại đáp án: chữ hoặc hình.");
         JLabel label5 = new JLabel("- Phải có từ 2 đến 5 đáp án và phải có dạng: [Đáp án 1], [Đáp án 2].");
         JLabel label6 = new JLabel("- STT câu đúng là thứ tự đáp án từ 1.");
-        JLabel label7 = new JLabel("- ID chủ đề phải tồn tại trong CSDL và không có chứa chủ đề con.");
+        JLabel label7 = new JLabel("- Tên chủ đề phải tồn tại trong CSDL và không có chứa chủ đề con.");
 
         panel.add(label1);
         panel.add(label2);
@@ -786,22 +785,21 @@ public class TopicGUI extends JPanel implements MouseListener {
                     // Đọc dữ liệu từ các cột
                     String qContent = getCellValue(row.getCell(0)).trim();
                     String qPicture = getCellValue(row.getCell(1)).trim();
-                    String qTopicIDStr = getCellValue(row.getCell(2)).trim();
+                    String tpTitle = getCellValue(row.getCell(2)).trim();
                     String qLevel = getCellValue(row.getCell(3)).trim();
                     String textAnswer = getCellValue(row.getCell(4)).trim();
                     String imgAnswer = getCellValue(row.getCell(5)).trim();
                     String positionRightStr = getCellValue(row.getCell(6)).trim();
 
                     // Kiểm tra dữ liệu có hợp lệ không
-                    if (qContent.isBlank() || qLevel.isBlank() || positionRightStr.isBlank() || qTopicIDStr.isBlank()) {
+                    if (qContent.isBlank() || qLevel.isBlank() || positionRightStr.isBlank() || tpTitle.isBlank()) {
                         invalidQuestions.add("Dòng " + (i + 1) + ": Thiếu dữ liệu bắt buộc.");
                         break;
                     }
 
-                    // Chuyển đổi ID chủ đề và vị trí câu đúng
-                    int qTopicID, positionRight;
+                    // Chuyển đổi vị trí câu đúng
+                    int positionRight;
                     try {
-                        qTopicID = Integer.parseInt(qTopicIDStr);
                         positionRight = Integer.parseInt(positionRightStr);
                     } catch (NumberFormatException e) {
                         invalidQuestions.add("Dòng " + (i + 1) + ": ID chủ đề hoặc STT câu đúng không phải số.");
@@ -809,16 +807,16 @@ public class TopicGUI extends JPanel implements MouseListener {
                     }
 
                     // Kiểm tra ID chủ đề có tồn tại không  
-                    Topic t = tBLL.searchByID(qTopicID);
+                    Topic t = tBLL.searchTopicsByTitle(tpTitle);
                     if (t == null) {
-                        invalidQuestions.add("Dòng " + (i + 1) + ": ID chủ đề " + qTopicID + " không tồn tại trong CSDL.");
+                        invalidQuestions.add("Dòng " + (i + 1) + ": Tên chủ đề " + tpTitle + " không tồn tại trong CSDL.");
                         break;
-                    }
-
-                    ArrayList<Topic> listTopic_ParentNull = tBLL.getTopicsByParent(qTopicID);
-                    if (!listTopic_ParentNull.isEmpty()) {
-                        invalidQuestions.add("Dòng " + (i + 1) + ": ID chủ đề " + qTopicID + " phải là chủ đề không có chủ đề con.");
-                        break;
+                    } else {
+                        ArrayList<Topic> listTopic_ParentNull = tBLL.getTopicsByParent(t.getTpID());
+                        if (!listTopic_ParentNull.isEmpty()) {
+                            invalidQuestions.add("Dòng " + (i + 1) + ": Tên chủ đề " + tpTitle + " phải là chủ đề không có chủ đề con.");
+                            break;
+                        }
                     }
 
                     // Kiểm tra đáp án có hợp lệ không (sửa lỗi không xác định)
@@ -848,8 +846,12 @@ public class TopicGUI extends JPanel implements MouseListener {
                             break;
                         }
 
-                        for (String s : answerList) {
-                            awList.add(new Answer(s, "", positionRight, 1));
+                        for (int j=0; j<answerList.size(); j++) {
+                            if(j == (positionRight-1)){
+                                awList.add(new Answer(answerList.get(i), "", 1, 1));
+                            } else {
+                                awList.add(new Answer(answerList.get(i), "", 0, 1));
+                            }                         
                         }
 
                     } else if (!imgAnswer.isBlank()) {
@@ -870,7 +872,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                     }
 
                     // Nếu dữ liệu hợp lệ, tạo đối tượng Question và thêm vào danh sách
-                    Question question = new Question(qContent, qPicture, qTopicID, qLevel, 1, awList);
+                    Question question = new Question(qContent, qPicture, t.getTpID(), qLevel, 1, awList);
                     questionsList.add(question);
 
                 } catch (Exception e) {
@@ -1105,7 +1107,7 @@ public class TopicGUI extends JPanel implements MouseListener {
             setLocationRelativeTo(null);
         }
 
-        // Thêm một câu hỏi mới vào danh sách
+        // Thêm một câu hỏi mới vào danh sách (UI)
         private void addNewQuestion() {
             QuestionPanel qp = new QuestionPanel(this);
             qp.setPreferredSize(new Dimension(600, 600));
@@ -1127,7 +1129,6 @@ public class TopicGUI extends JPanel implements MouseListener {
         // Lưu dữ liệu câu hỏi
         private void saveQuestions() {
             questionsList = new ArrayList<>();
-
             for (int i = 0; i < questionPanels.size(); i++) {
                 QuestionPanel qp = questionPanels.get(i);
 
@@ -1157,8 +1158,6 @@ public class TopicGUI extends JPanel implements MouseListener {
                     }
                 }
             }
-
-            // Chỉ đóng cửa sổ sau khi lưu xong toàn bộ câu hỏi hợp lệ
             this.dispose();
         }
     }
@@ -1220,11 +1219,16 @@ public class TopicGUI extends JPanel implements MouseListener {
         public void init(int numAnswer) {
             setLayout(new BorderLayout(10, 10));
             setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+            setBackground(values.color_light_snow);
+            setOpaque(true);
 
             pnToolbar = new JPanel();
             pnToolbar.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 10));
+            pnToolbar.setBackground(values.color_chinese_violet);
+            pnToolbar.setOpaque(true);
 
             lblID = new JLabel("Câu 1.");
+            lblID.setForeground(values.color_light_snow);
 
             //khung hiển thị ảnh câu hỏi
             lblQuestionImage = new JLabel();
@@ -1370,10 +1374,11 @@ public class TopicGUI extends JPanel implements MouseListener {
                 JPanel singleAnswerPanel = new JPanel(new BorderLayout(10, 10));
 
                 radioButtons[i] = new JRadioButton();
+
                 group.add(radioButtons[i]);
 
                 txtAnswers[i] = new JTextArea(2, 25);
-                txtAnswers[i].setBorder(BorderFactory.createTitledBorder("Đáp án " + (i + 1)));
+                txtAnswers[i].setBorder(BorderFactory.createTitledBorder(ma[i]));
                 txtAnswers[i].setLineWrap(true);
                 txtAnswers[i].setWrapStyleWord(true);
                 JScrollPane scrollPane = new JScrollPane(txtAnswers[i]);
@@ -1538,20 +1543,23 @@ public class TopicGUI extends JPanel implements MouseListener {
 
             if (qContent.trim().isEmpty()) {
                 JOptionPane.showMessageDialog(null,
-                        "Nội dung câu hỏi không được để trống!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+                        "Nội dung câu hỏi không được để trống!", "Cảnh báo",
+                        JOptionPane.WARNING_MESSAGE);
                 return null;
             }
 
             if (qLevel.trim().isEmpty()) {
                 JOptionPane.showMessageDialog(null,
-                        "Hãy chọn độ khó câu hỏi!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+                        "Hãy chọn độ khó câu hỏi!", "Cảnh báo",
+                        JOptionPane.WARNING_MESSAGE);
                 return null;
             }
 
             int index = getCorrectAnswerIndex();
             if (index == -1) {
                 JOptionPane.showMessageDialog(null,
-                        "Bạn phải chọn ít nhất một đáp án đúng!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+                        "Bạn phải chọn ít nhất một đáp án đúng!", "Cảnh báo",
+                        JOptionPane.WARNING_MESSAGE);
                 return null;
             }
 
@@ -1560,16 +1568,17 @@ public class TopicGUI extends JPanel implements MouseListener {
 
             if (answers == null || answersImage == null) {
                 JOptionPane.showMessageDialog(null,
-                        "Lỗi lấy danh sách câu trả lời!", "Cảnh báo", JOptionPane.ERROR_MESSAGE);
+                        "Lỗi lấy danh sách câu trả lời!", "Cảnh báo",
+                        JOptionPane.ERROR_MESSAGE);
                 return null;
             }
 
             ArrayList<Answer> answersList = new ArrayList<>();
-
             if (format.equals("Đáp án chữ")) {
                 if (answers.size() < 2) {
                     JOptionPane.showMessageDialog(null,
-                            "Phải có ít nhất 2 câu trả lời", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+                            "Phải có ít nhất 2 câu trả lời", "Cảnh báo",
+                            JOptionPane.WARNING_MESSAGE);
                     return null;
                 }
 
@@ -1578,14 +1587,14 @@ public class TopicGUI extends JPanel implements MouseListener {
                     Answer a = new Answer(answers.get(j), "", isCorrect ? 1 : 0, 1);
                     answersList.add(a);
                 }
-
                 Question q = new Question(qContent, imQuestion, 0, qLevel, 1);
                 q.setAwList(answersList);
                 return q;
             } else {
                 if (answersImage.size() < 2) {
                     JOptionPane.showMessageDialog(null,
-                            "Phải có ít nhất 2 hình", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+                            "Phải có ít nhất 2 hình", "Cảnh báo",
+                            JOptionPane.WARNING_MESSAGE);
                     return null;
                 }
 
@@ -1644,7 +1653,7 @@ public class TopicGUI extends JPanel implements MouseListener {
                         URL answerImageUrl = getClass().getResource("/images/" + imAnswer);
                         if (answerImageUrl != null) {
                             ImageIcon iconAnswer = new ImageIcon(answerImageUrl);
-                            Image iconImageAnswer = iconAnswer.getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH);
+                            Image iconImageAnswer = iconAnswer.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
                             lblAnswerImages[i].setIcon(new ImageIcon(iconImageAnswer));
                         } else {
                             System.out.println("Không tìm thấy ảnh đáp án: " + imAnswer);

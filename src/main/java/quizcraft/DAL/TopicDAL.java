@@ -73,4 +73,5 @@ public class TopicDAL extends ConnectDatabase {
 
         return list;
     }
+
 }

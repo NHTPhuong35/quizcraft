@@ -15,7 +15,7 @@ import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.data.general.DefaultPieDataset;
 import quizcraft.BLL.Test;
 
-public class Statistic extends JPanel {
+public class StatisticUI extends JPanel {
     private final StatisticBLL statisticBLL;
     private final TestBLL testBLL;
     private JPanel chartPanel;
@@ -23,9 +23,11 @@ public class Statistic extends JPanel {
     private Map<String, String> testMap;
     private int width, height;
 
-    public Statistic(int width, int height) {
+    public StatisticUI(int width, int height) {
         this.width = width;
         this.height = height;
+        setBackground(values.color_light_snow);
+        setOpaque(true);
         
         statisticBLL = new StatisticBLL();
         testBLL = new TestBLL();
@@ -35,6 +37,8 @@ public class Statistic extends JPanel {
         setPreferredSize(new Dimension(width, height));
         
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        topPanel.setBackground(values.color_light_snow);
+        topPanel.setOpaque(true);
         cbTest = new JComboBox<>();
         loadTestData();
         cbTest.addActionListener(e -> updateCharts());
