@@ -35,6 +35,8 @@ import quizcraft.BLL.Result;
 import quizcraft.DAL.ResultDAL;
 import quizcraft.BLL.Test;
 import quizcraft.BLL.TestBLL;
+import quizcraft.BLL.Test_structure;
+import quizcraft.BLL.Test_structureBLL;
 import quizcraft.DAL.TestDAL;
 import quizcraft.BLL.User;
 
@@ -42,7 +44,7 @@ import quizcraft.BLL.User;
  *
  * @author hp
  */
-public class ResultGUI extends JPanel{
+public class ResultGUI extends JPanel {
 
     private int width;
     private int height;
@@ -65,14 +67,14 @@ public class ResultGUI extends JPanel{
         setPreferredSize(new Dimension(width, height));
         setBackground(values.color_light_snow);
         setOpaque(true);
-        setBorder(new EmptyBorder(30,0,0,0));
+        setBorder(new EmptyBorder(30, 0, 0, 0));
         init_listResult_listTest(HomeScreen.inforAccount.getId());
 
         if (listResult.isEmpty()) {
             add(new JLabel("Thí sinh chưa từng thi! Không tồn tại lịch sử thi", JLabel.CENTER));
         } else {
             //Table
-            String[] columnNames = {"ID", "Tên đề thi", "Thời gian", "Ngày thi", "Số câu", "Nộp bài", "Kết quả"};
+            String[] columnNames = {"ID", "Tên đề thi","Mã đề", "Thời gian", "Ngày thi", "Nộp bài", "Số câu", "Kết quả"};
             tableModel = new DefaultTableModel();
             tableModel.setColumnIdentifiers(columnNames);
 
@@ -88,9 +90,9 @@ public class ResultGUI extends JPanel{
             };
             table.setEnabled(false);
 
-        UserBLL userBLL = new UserBLL();
-        ArrayList<User> list = userBLL.getList();
-//            addDataInTable(listTest, listResult);
+//        UserBLL userBLL = new UserBLL();
+//        ArrayList<User> list = userBLL.getList();
+            addDataInTable(listTest, listResult);
             // css cho Header cua Table
             cssHeaderTable(table.getTableHeader());
             //css cho rows cua table
@@ -106,29 +108,37 @@ public class ResultGUI extends JPanel{
 
     }
 
-//    public void addDataInTable(ArrayList<Test> listTest, ArrayList<Result> listResult) {
-//        Vector data;
-//        tableModel.setRowCount(0);
-//        for (Result r : this.listResult) {
-//            data = new Vector();
-//            for (Test t : listTest) {
-//                if (r.getTestCode().equals(t.getTestCode())) {
-//                    int total = t.getNum_easy() + t.getNum_medium() + t.getNum_diff();
-//                    data.add(r.getRs_num());
-//                    data.add(t.getTestTitle());
-//                    data.add(t.getTestTime());
-//                    data.add(t.getTestDate());
-//                    data.add(total);
-//                    data.add(sdf.format(r.getRs_date()));
-//                    data.add(r.getRs_mark() + "/" + total);
-//                    tableModel.addRow(data);
-//                    break;
-//                }
-//            }
-//        }
-//        table.setModel(tableModel);
-//        tableModel.fireTableDataChanged();
-//    }
+    public void addDataInTable(ArrayList<Test> listTest, ArrayList<Result> listResult) {
+        Vector data;
+        tableModel.setRowCount(0);
+        Test_structureBLL tsBLL = new Test_structureBLL();
+        for (Result r : this.listResult) {
+            data = new Vector();
+            for (Test t : listTest) {
+                if (r.getTestCode().equals(t.getTestCode())) {
+                    data.add(r.getRs_num());
+                    data.add(t.getTestTitle());
+                    data.add(r.getExOrder());
+                    data.add(t.getTestTime());
+                    data.add(t.getTestDate());
+                    data.add(sdf.format(r.getRs_date()));
+                    for (Test_structure ts : tsBLL.getList()) {
+                        if (ts.getTestCode().equals(t.getTestCode())) {
+                            int total = ts.getNum_easy() + ts.getNum_medium() + ts.getNum_diff();
+                            data.add(total);
+                            data.add(r.getRs_mark() + "/" + total);
+                            break;
+                        }
+                    }
+
+                    tableModel.addRow(data);
+                    break;
+                }
+            }
+        }
+        table.setModel(tableModel);
+        tableModel.fireTableDataChanged();
+    }
 
     private void cssHeaderTable(JTableHeader header) {
         header.setBackground(values.color_chinese_violet);
@@ -172,20 +182,20 @@ public class ResultGUI extends JPanel{
 
         }
 
-//        TestBLL tBLL = new TestBLL();
-//        listTest = tBLL.getList();
-//        Iterator<Test> iterator1 = listTest.iterator();
+        TestBLL tBLL = new TestBLL();
+        listTest = tBLL.getList();
+        Iterator<Test> iterator1 = listTest.iterator();
 
-//        while (iterator1.hasNext()) {
-//            Test u = iterator1.next();
-//            if (listTestCodeByUserID.contains(u.getTestCode())) {
-//                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
-//                        .replace("  ", " ")
-//                        .trim();
-//            } else {
-//                iterator1.remove();
-//            }
-//        }
+        while (iterator1.hasNext()) {
+            Test u = iterator1.next();
+            if (listTestCodeByUserID.contains(u.getTestCode())) {
+                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
+                        .replace("  ", " ")
+                        .trim();
+            } else {
+                iterator1.remove();
+            }
+        }
     }
 
 }

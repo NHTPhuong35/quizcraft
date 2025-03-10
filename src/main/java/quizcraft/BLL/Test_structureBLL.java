@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import quizcraft.DAL.Test_structureDAL;
 
 public class Test_structureBLL {
-    
+
     private ArrayList<Test_structure> list_TestStructure;
 
     public Test_structureBLL() {
@@ -17,11 +17,16 @@ public class Test_structureBLL {
     }
 
     private void init() {
-        
+        Test_structureDAL tDAL = new Test_structureDAL();
+        list_TestStructure = tDAL.readListTest_structure();
     }
-    
-    public void createTestStructure(Test_structure t){
+
+    public void createTestStructure(Test_structure t) {
         Test_structureDAL dal = new Test_structureDAL();
         dal.createTestStructure(t);
+    }
+
+    public ArrayList<Test_structure> getList() {
+        return list_TestStructure;
     }
 }

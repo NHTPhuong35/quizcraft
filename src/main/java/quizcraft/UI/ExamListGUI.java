@@ -91,6 +91,8 @@ public class ExamListGUI extends JPanel {
                 ));
             }
         }
+        if(gridPanel.getComponentCount() == 0)
+            gridPanel.add(new JLabel("Không có đề thi ở thời điểm hiện tại", JLabel.CENTER));
         gridPanel.revalidate();
         gridPanel.repaint();
     }
