@@ -350,6 +350,9 @@ public class TopicGUI extends JPanel implements MouseListener {
         rightPanel.repaint();
 
         qBLL.deleteQuestion(data.id);
+        JOptionPane.showMessageDialog(null,
+                        "Xoá câu hỏi thành công!", "Thông báo",
+                        JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showPopup(MouseEvent evt) {
@@ -478,6 +481,9 @@ public class TopicGUI extends JPanel implements MouseListener {
                 int qID = qBLL.addQuestion(q); //thêm câu hỏi
 
                 if (qID != -1) {
+                    JOptionPane.showMessageDialog(null,
+                        "Thêm câu hỏi thành công!", "Thông báo",
+                        JOptionPane.INFORMATION_MESSAGE);
                     DefaultMutableTreeNode newNode = new DefaultMutableTreeNode(
                             new TreeNodeData(qID, parentData.id, false));
                     selectedNode.add(newNode);
@@ -1152,6 +1158,9 @@ public class TopicGUI extends JPanel implements MouseListener {
 
                     QuestionBLL qBLL = new QuestionBLL();
                     qBLL.updateQuestion(q);
+                    JOptionPane.showMessageDialog(null,
+                        "Sửa câu hỏi thành công!", "Thông báo",
+                        JOptionPane.INFORMATION_MESSAGE);
                 }
             } else {
                 // Gửi danh sách câu hỏi về TopicGUI nếu có ít nhất một câu hỏi hợp lệ
