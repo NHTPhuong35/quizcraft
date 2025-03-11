@@ -37,7 +37,7 @@ public class SignIn extends JFrame {
 
         // Layer SignUpPanel
         int w_signInPanel = width / 4 + 50;
-        int h_signInPanel = height / 2 + 160;
+        int h_signInPanel = height / 2 + 100;
         JPanel signInPanel = new SignInPanel(w_signInPanel, h_signInPanel);
         signInPanel.setBounds(70, (height - h_signInPanel) / 2, w_signInPanel, h_signInPanel);
 
@@ -89,7 +89,6 @@ public class SignIn extends JFrame {
 
         private int width;
         private int height;
-        private JButton btn_google;
         private CircleButton btn_sign_in;
         private JLabel btn_sign_up;
         private JPanel P_password;
@@ -127,24 +126,7 @@ public class SignIn extends JFrame {
             passwordPane = new InputTypePassword("Mật khẩu", width - 40, 42, values.color_snow, values.color_thistle, values.color_violet);
             P_password.add(passwordPane);
 
-            // - or -
-            JLabel or = new JLabel("- or -", SwingConstants.CENTER);
-            or.setFont(new Font("Inter", Font.BOLD, 14));
-            or.setForeground(values.color_chinese_violet);
-            or.setPreferredSize(new Dimension(width, (int) or.getPreferredSize().getHeight()));
-
-            //Nut Google
-            btn_google = new JButton();
-            ImageIcon icon_google = values.resizeImage(getClass().getResource("/images/icon-google.png"), 30, 30);
-            btn_google.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            btn_google.setBackground(values.color_snow);
-            btn_google.setPreferredSize(new Dimension(width - 40, 42));
-            btn_google.setIcon(icon_google);
-            btn_google.setFocusPainted(false);
-            btn_google.setBorder(null);
-            btn_google.addMouseListener(this);
-
-            //Khoang cach giua nut google va nut Dang nhap
+            //Khoang cach giua input password va nut Dang nhap
             JLabel distance = new JLabel("");
             distance.setPreferredSize(new Dimension(width, 10));
             // Nút "Đăng nhập"
@@ -166,8 +148,6 @@ public class SignIn extends JFrame {
             add(label);
             add(usernamePane);
             add(P_password);
-            add(or);
-            add(btn_google);
             add(distance);
             add(btn_sign_in);
             add(btn_sign_up);
@@ -199,9 +179,7 @@ public class SignIn extends JFrame {
                         }
                     }
                 }
-
             }
-
         }
 
         private void regexSignUp(String email, String pass, String re_pass) {
@@ -259,9 +237,7 @@ public class SignIn extends JFrame {
         @Override
         public void mouseClicked(MouseEvent e) {
             Object source = e.getSource();
-            if (source == btn_google) {
-                btn_google.setBackground(values.color_thistle);
-            } else if (source == btn_sign_in) {
+            if (source == btn_sign_in) {
                 btn_sign_in.setBackground(values.color_thistle);
                 String email = usernamePane.getText();
                 String password = passwordPane.getPassword();
@@ -309,9 +285,7 @@ public class SignIn extends JFrame {
         @Override
         public void mouseEntered(MouseEvent e) {
             Object source = e.getSource();
-            if (source == btn_google) {
-                btn_google.setBackground(values.color_thistle);
-            } else if (source == btn_sign_in) {
+            if (source == btn_sign_in) {
                 btn_sign_in.setBackground(values.color_thistle);
             } else if (source == btn_sign_up) {
                 System.out.println("Facebook button clicked!");
@@ -321,9 +295,7 @@ public class SignIn extends JFrame {
         @Override
         public void mouseExited(MouseEvent e) {
             Object source = e.getSource();
-            if (source == btn_google) {
-                btn_google.setBackground(values.color_snow);
-            } else if (source == btn_sign_in) {
+            if (source == btn_sign_in) {
                 btn_sign_in.setBackground(values.color_chinese_violet);
             } else if (source == btn_sign_up) {
                 System.out.println("Facebook button clicked!");
