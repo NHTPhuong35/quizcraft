@@ -40,6 +40,7 @@ quizcraft\BLL\AnswerBLL.class
 quizcraft\UI\CenterHome$3.class
 quizcraft\UI\ExportExam.class
 quizcraft\UI\InputTypePassword$2.class
+quizcraft\UI\ExamListGUI$2.class
 quizcraft\BLL\Test_structure.class
 quizcraft\UI\UsersGUI$1.class
 quizcraft\UI\ShowExamGUI.class

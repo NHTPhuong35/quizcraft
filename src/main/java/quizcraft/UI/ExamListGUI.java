@@ -12,6 +12,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
@@ -25,12 +27,14 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import quizcraft.BLL.Exam;
 import quizcraft.BLL.ExamBLL;
 import quizcraft.BLL.ResultBLL;
+import quizcraft.BLL.TestBLL;
 
 public class ExamListGUI extends JPanel {
 
@@ -39,11 +43,14 @@ public class ExamListGUI extends JPanel {
     private int UserID;
     private int width;
     private int height;
+    private JTextField txtSearch;
 
     public ExamListGUI(int UserID, int w, int h) {
         this.UserID = UserID;
         width = w;
         height = h;
+        TestBLL testBLL = new TestBLL();
+        testBLL.updateExpiredTestsStatus();
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setPreferredSize(new Dimension(width, height));
@@ -51,6 +58,27 @@ public class ExamListGUI extends JPanel {
         gridPanel = new JPanel(new GridLayout(0, 3, 20, 20));
         gridPanel.setBackground(Color.WHITE);
         gridPanel.setBorder(BorderFactory.createEmptyBorder(25, 15, 15, 15));
+        
+         // Panel tìm kiếm
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        searchPanel.setBackground(Color.WHITE);
+        searchPanel.setBorder(new EmptyBorder(10, 15, 10, 15));
+
+        JLabel lblSearch = new JLabel("Tìm kiếm:");
+        txtSearch = new JTextField(20);
+
+        txtSearch.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    searchExam(txtSearch.getText().trim());
+                }
+            }
+        });
+
+        searchPanel.add(lblSearch);
+        searchPanel.add(txtSearch);
+        add(searchPanel, BorderLayout.NORTH);
 
         examBLL = new ExamBLL();
         loadExamData();
@@ -99,6 +127,28 @@ public class ExamListGUI extends JPanel {
 
     public void reloadUI() {
         loadExamData();
+    }
+    
+    private void searchExam(String keyword) {
+        gridPanel.removeAll();
+        ArrayList<Exam> list = examBLL.listUserExams();
+        SimpleDateFormat outputFormat = new SimpleDateFormat("dd-MM-yyyy");
+        ResultBLL resultBLL = new ResultBLL();
+
+        for (Exam e : list) {
+            if (e.getTest().getTestTitle().toLowerCase().contains(keyword.toLowerCase())) {
+                int countE = resultBLL.getCountResultExam(UserID, e.getExCode());
+                if (e.getTest().getTestLimit() > countE) {
+                    String formattedDate = outputFormat.format(e.getTest().getTestDate());
+                    gridPanel.add(createJPanel(e.getExCode(), e.getTest().getTestTitle() + "-" + e.getExOrder(),
+                            e.getTest().getTestTime() + "", e.getTest().getTestLimit(), formattedDate, e.getEx_quesIDs()));
+                }
+            }
+        }
+        if (gridPanel.getComponentCount() == 0)
+            gridPanel.add(new JLabel("Không tìm thấy đề thi phù hợp", JLabel.CENTER));
+        gridPanel.revalidate();
+        gridPanel.repaint();
     }
 
     private JPanel createJPanel(String exCode, String title, String time, int limit, String date, String ex_quesIDs) {
