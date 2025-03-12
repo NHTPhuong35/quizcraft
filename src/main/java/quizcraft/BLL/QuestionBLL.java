@@ -68,7 +68,8 @@ public class QuestionBLL {
     }
 
     public Question searchQuestionByQuestionID(int qID) {
-        init();
+        QuestionDAL dao = new QuestionDAL();
+        list = dao.readQuestions();
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getqID() == qID) {
                 return list.get(i);

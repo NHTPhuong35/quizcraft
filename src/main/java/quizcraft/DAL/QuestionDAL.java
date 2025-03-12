@@ -40,7 +40,8 @@ public class QuestionDAL extends ConnectDatabase {
 
                 ArrayList<Answer> awList = readAnswersByQuestionID(qID);
 
-                Question question = new Question(qID, qContent, qPictures, qTopicID, qLevel, qStatus, awList);
+                Question question = new Question(qID, qContent, qPictures, 
+                        qTopicID, qLevel, qStatus, awList);
                 list.add(question);
             }
             disconnect();
@@ -64,7 +65,8 @@ public class QuestionDAL extends ConnectDatabase {
                 int isRight = rs.getInt("isRight");
                 int awStatus = rs.getInt("awStatus");
 
-                Answer answer = new Answer(awID, qID, awContent, awPictures, isRight, awStatus);
+                Answer answer = new Answer(awID, qID, awContent, awPictures,
+                        isRight, awStatus);
                 list.add(answer);
             }
         } catch (SQLException e) {
@@ -129,7 +131,8 @@ public class QuestionDAL extends ConnectDatabase {
 
     public boolean updateQuestion(Question question) {
         boolean result = false;
-        String query = "UPDATE questions SET qContent = ?, qPictures = ?, qTopicID = ?, qLevel = ?, qStatus = ? WHERE qID = ?";
+        String query = "UPDATE questions SET qContent = ?, qPictures = ?, qTopicID = ?,"
+                + " qLevel = ?, qStatus = ? WHERE qID = ?";
         try {
             connect();
             PreparedStatement ps = super.getConnection().prepareStatement(query);
@@ -173,7 +176,6 @@ public class QuestionDAL extends ConnectDatabase {
         }
     }
 
-    // đã set trong sql xoá 1 câu hỏi sẽ xoá luôn các câu trả lời
     public boolean deleteQuestion(int qID) {
         try {
             connect();
