@@ -32,6 +32,7 @@ import javax.swing.table.JTableHeader;
 import javax.swing.table.TableModel;
 import quizcraft.BLL.UserBLL;
 import quizcraft.BLL.Result;
+import quizcraft.BLL.ResultBLL;
 import quizcraft.DAL.ResultDAL;
 import quizcraft.BLL.Test;
 import quizcraft.BLL.TestBLL;
@@ -167,35 +168,14 @@ public class ResultGUI extends JPanel {
     }
 
     private void init_listResult_listTest(int userId) {
-        ResultDAL rDAL = new ResultDAL();
-        listResult = rDAL.readListResult();
-        String listTestCodeByUserID = "";
-        Iterator<Result> iterator = listResult.iterator();
-
-        while (iterator.hasNext()) {
-            Result u = iterator.next();
-            if (u.getUserID() != userId) {
-                iterator.remove();
-            } else {
-                listTestCodeByUserID += (u.getTestCode() + " ");
-            }
-
-        }
+        ResultBLL reBLL = new ResultBLL();
+        listResult = reBLL.getList();
+        String listTestCodeByUserID = reBLL.getListTestCodeByUserID(listResult, userId);
+        
 
         TestBLL tBLL = new TestBLL();
-        listTest = tBLL.getList();
-        Iterator<Test> iterator1 = listTest.iterator();
-
-        while (iterator1.hasNext()) {
-            Test u = iterator1.next();
-            if (listTestCodeByUserID.contains(u.getTestCode())) {
-                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
-                        .replace("  ", " ")
-                        .trim();
-            } else {
-                iterator1.remove();
-            }
-        }
+        listTest = tBLL.getTestBylistTestCode(listTestCodeByUserID);
     }
 
 }
+

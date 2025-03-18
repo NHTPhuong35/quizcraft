@@ -277,54 +277,59 @@ public class UsersGUI extends JPanel implements MouseListener {
                     CustomerAlert c = new CustomerAlert("không tìm thấy tập tin đã chọn", 2);
                     return;
                 }
-                ArrayList<User> list = importExcel(selectedFile);
-                ArrayList<String> passwordRegex = new ArrayList<>();
-                ArrayList<String> fullnameRegex = new ArrayList<>();
-                ArrayList<String> emailRegex = new ArrayList<>();
-                Iterator<User> iterator = list.iterator();
+                ArrayList<User> list = getDataFromExcel(selectedFile);
+                checkDataImport_Import(list);
                 UserBLL uBLL = new UserBLL();
-
-                while (iterator.hasNext()) {
-                    User u = iterator.next();
-                    if (u.getFullName().isBlank() || u.getEmail().isBlank() || u.getPassword().isBlank()) {
-                        iterator.remove();
-                        continue;
-                    }
-                    if (!uBLL.checkFullName(u.getFullName())) {
-                        fullnameRegex.add(u.getFullName());
-                        iterator.remove();
-                        continue;
-                    }
-                    if (!uBLL.checkEmail(u.getEmail())) {
-                        emailRegex.add(u.getEmail());
-                        iterator.remove();
-                        continue;
-                    }
-                    if (!uBLL.checkPassword(u.getPassword())) {
-                        passwordRegex.add(u.getPassword());
-                        iterator.remove();
-                        continue;
-                    }
-                    if (uBLL.search(u.getEmail()) != null) {
-                        emailRegex.add(u.getEmail());
-                        iterator.remove();
-                        continue;
-                    }
-                }
                 for (User u : list) {
                     uBLL.add(u);
                 }
-                addDataInTable(uBLL.getList());
-                CustomerAlert c = new CustomerAlert("Import thành công", 1);
-                if (!emailRegex.isEmpty() || !fullnameRegex.isEmpty() || !passwordRegex.isEmpty()) {
-                    showInValidUserDialog(emailRegex, fullnameRegex, passwordRegex);
-                }
-
             }
         }
     }
 
-    public ArrayList<User> importExcel(File f) {
+    public void checkDataImport_Import(ArrayList<User> list) {
+        ArrayList<String> passwordRegex = new ArrayList<>();
+        ArrayList<String> fullnameRegex = new ArrayList<>();
+        ArrayList<String> emailRegex = new ArrayList<>();
+        Iterator<User> iterator = list.iterator();
+        UserBLL uBLL = new UserBLL();
+
+        while (iterator.hasNext()) {
+            User u = iterator.next();
+            if (u.getFullName().isBlank() || u.getEmail().isBlank() || u.getPassword().isBlank()) {
+                iterator.remove();
+                continue;
+            }
+            if (!uBLL.checkFullName(u.getFullName())) {
+                fullnameRegex.add(u.getFullName());
+                iterator.remove();
+                continue;
+            }
+            if (!uBLL.checkEmail(u.getEmail())) {
+                emailRegex.add(u.getEmail());
+                iterator.remove();
+                continue;
+            }
+            if (!uBLL.checkPassword(u.getPassword())) {
+                passwordRegex.add(u.getPassword());
+                iterator.remove();
+                continue;
+            }
+            if (uBLL.search(u.getEmail()) != null) {
+                emailRegex.add(u.getEmail());
+                iterator.remove();
+                continue;
+            }
+        }
+        addDataInTable(uBLL.getList());
+        CustomerAlert c = new CustomerAlert("Import thành công", 1);
+        if (!emailRegex.isEmpty() || !fullnameRegex.isEmpty() || !passwordRegex.isEmpty()) {
+            showInValidUserDialog(emailRegex, fullnameRegex, passwordRegex);
+        }
+
+    }
+
+    public ArrayList<User> getDataFromExcel(File f) {
         ArrayList<User> userList = new ArrayList<>();
 
         try (FileInputStream fis = new FileInputStream(f); Workbook workbook = new XSSFWorkbook(fis)) {
@@ -441,7 +446,6 @@ public class UsersGUI extends JPanel implements MouseListener {
         Object source = e.getSource();
         if (source == table) {
             int index = table.getSelectedRow();
-            System.out.println(index);
             if (index != -1) { // Kiểm tra trước khi lấy dữ liệu
                 TableModel model = table.getModel();
                 int userID = (int) model.getValueAt(index, 0);
