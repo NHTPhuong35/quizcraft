@@ -32,6 +32,7 @@ import javax.swing.table.JTableHeader;
 import javax.swing.table.TableModel;
 import quizcraft.BLL.UserBLL;
 import quizcraft.BLL.Result;
+import quizcraft.BLL.ResultBLL;
 import quizcraft.DAL.ResultDAL;
 import quizcraft.BLL.Test;
 import quizcraft.BLL.TestBLL;
@@ -112,10 +113,12 @@ public class ResultGUI extends JPanel {
         Vector data;
         tableModel.setRowCount(0);
         Test_structureBLL tsBLL = new Test_structureBLL();
+        
         for (Result r : this.listResult) {
             data = new Vector();
             for (Test t : listTest) {
                 if (r.getTestCode().equals(t.getTestCode())) {
+                    int total = 0 ;
                     data.add(r.getRs_num());
                     data.add(t.getTestTitle());
                     data.add(r.getExOrder());
@@ -124,13 +127,14 @@ public class ResultGUI extends JPanel {
                     data.add(sdf.format(r.getRs_date()));
                     for (Test_structure ts : tsBLL.getList()) {
                         if (ts.getTestCode().equals(t.getTestCode())) {
-                            int total = ts.getNum_easy() + ts.getNum_medium() + ts.getNum_diff();
-                            data.add(total);
-                            data.add(r.getRs_mark() + "/" + total);
-                            break;
+                            total += ts.getNum_easy() + ts.getNum_medium() + ts.getNum_diff();
+                            ;
+                            
+                           
                         }
                     }
-
+                    data.add(total);
+                    data.add(r.getRs_mark() + "/" + total);
                     tableModel.addRow(data);
                     break;
                 }
@@ -167,35 +171,14 @@ public class ResultGUI extends JPanel {
     }
 
     private void init_listResult_listTest(int userId) {
-        ResultDAL rDAL = new ResultDAL();
-        listResult = rDAL.readListResult();
-        String listTestCodeByUserID = "";
-        Iterator<Result> iterator = listResult.iterator();
-
-        while (iterator.hasNext()) {
-            Result u = iterator.next();
-            if (u.getUserID() != userId) {
-                iterator.remove();
-            } else {
-                listTestCodeByUserID += (u.getTestCode() + " ");
-            }
-
-        }
+        ResultBLL reBLL = new ResultBLL();
+        listResult = reBLL.getList();
+        String listTestCodeByUserID = reBLL.getListTestCodeByUserID(listResult, userId);
+        
 
         TestBLL tBLL = new TestBLL();
-        listTest = tBLL.getList();
-        Iterator<Test> iterator1 = listTest.iterator();
-
-        while (iterator1.hasNext()) {
-            Test u = iterator1.next();
-            if (listTestCodeByUserID.contains(u.getTestCode())) {
-                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
-                        .replace("  ", " ")
-                        .trim();
-            } else {
-                iterator1.remove();
-            }
-        }
+        listTest = tBLL.getTestBylistTestCode(listTestCodeByUserID);
     }
 
 }
+

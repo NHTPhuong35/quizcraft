@@ -7,6 +7,7 @@ package quizcraft.BLL;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Iterator;
 import quizcraft.DAL.TestDAL;
 
 public class TestBLL {
@@ -79,5 +80,21 @@ public class TestBLL {
     public static void main(String[] agrs) {
         TestBLL bll = new TestBLL();
 //        bll.c
+    }
+    
+    public ArrayList<Test> getTestBylistTestCode(String listTestCodeByUserID){
+        Iterator<Test> iterator1 = listTest.iterator();
+
+        while (iterator1.hasNext()) {
+            Test u = iterator1.next();
+            if (listTestCodeByUserID.contains(u.getTestCode())) {
+                listTestCodeByUserID = listTestCodeByUserID.replaceAll(u.getTestCode() + " ", "")
+                        .replace("  ", " ")
+                        .trim();
+            } else {
+                iterator1.remove();
+            }
+        }
+        return listTest;
     }
 }

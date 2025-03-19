@@ -30,7 +30,12 @@ public class UserDAL extends ConnectDatabase {
         if (rs != null) {
             try {
                 while (rs.next()) {
-                    User s = new User(rs.getInt("userID"),rs.getString("userName"), rs.getString("userFullName"), rs.getString("userEmail"), rs.getString("userPassword"), rs.getInt("isAdmin"));
+                    User s = new User(rs.getInt("userID"),
+                            rs.getString("userName"), 
+                            rs.getString("userFullName"), 
+                            rs.getString("userEmail"), 
+                            rs.getString("userPassword"), 
+                            rs.getInt("isAdmin"));
                     list.add(s);
                 }
             } catch (SQLException ex) {
