@@ -113,10 +113,12 @@ public class ResultGUI extends JPanel {
         Vector data;
         tableModel.setRowCount(0);
         Test_structureBLL tsBLL = new Test_structureBLL();
+        
         for (Result r : this.listResult) {
             data = new Vector();
             for (Test t : listTest) {
                 if (r.getTestCode().equals(t.getTestCode())) {
+                    int total = 0 ;
                     data.add(r.getRs_num());
                     data.add(t.getTestTitle());
                     data.add(r.getExOrder());
@@ -125,13 +127,14 @@ public class ResultGUI extends JPanel {
                     data.add(sdf.format(r.getRs_date()));
                     for (Test_structure ts : tsBLL.getList()) {
                         if (ts.getTestCode().equals(t.getTestCode())) {
-                            int total = ts.getNum_easy() + ts.getNum_medium() + ts.getNum_diff();
-                            data.add(total);
-                            data.add(r.getRs_mark() + "/" + total);
-                            break;
+                            total += ts.getNum_easy() + ts.getNum_medium() + ts.getNum_diff();
+                            ;
+                            
+                           
                         }
                     }
-
+                    data.add(total);
+                    data.add(r.getRs_mark() + "/" + total);
                     tableModel.addRow(data);
                     break;
                 }

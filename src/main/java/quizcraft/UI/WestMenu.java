@@ -175,7 +175,7 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new ResultGUI(w, h));
                 break;
             case "Thống kê":
-                CenterHome.setCenterContent(new Statistic(w, h));
+                CenterHome.setCenterContent(new StatisticUI(w, h));
                 break;
         }
     }

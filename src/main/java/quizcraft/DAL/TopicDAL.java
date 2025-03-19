@@ -32,11 +32,15 @@ public class TopicDAL extends ConnectDatabase {
         if (rs != null) {
             try {
                 while (rs.next()) {
-                    Topic s = new Topic(rs.getInt("tpID"), rs.getString("tpTitle"), rs.getInt("tpParent"), rs.getInt("tpStatus"));
+                    Topic s = new Topic(rs.getInt("tpID"), 
+                            rs.getString("tpTitle"), 
+                            rs.getInt("tpParent"), 
+                            rs.getInt("tpStatus"));
                     list.add(s);
                 }
             } catch (SQLException ex) {
-                Logger.getLogger(UserDAL.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(UserDAL.class.getName())
+                        .log(Level.SEVERE, null, ex);
             }
         }
         return list;
@@ -73,4 +77,5 @@ public class TopicDAL extends ConnectDatabase {
 
         return list;
     }
+
 }

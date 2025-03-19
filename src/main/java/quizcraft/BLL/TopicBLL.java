@@ -109,4 +109,13 @@ public class TopicBLL {
         Collections.reverse(pathList); // Đảo ngược danh sách để có thứ tự từ lớn đến nhỏ
         return String.join("/", pathList);
     }
+    
+    public Topic searchTopicsByTitle(String title){
+        for(Topic t: listTopic){
+            if(t.getTpTitle().equals(title)){
+                return t;
+            }
+        }
+        return null;       
+    }
 }

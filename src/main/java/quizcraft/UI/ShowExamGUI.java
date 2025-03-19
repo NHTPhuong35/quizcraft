@@ -104,7 +104,7 @@ public class ShowExamGUI extends JFrame {
 
         btnPrint.addActionListener(e -> {
             ExportExam exportExam = new ExportExam();
-            exportExam.ExportExamToDocx(title, "19", ids);
+            exportExam.ExportExamToDocx(title, time+"", ids);
             JOptionPane.showMessageDialog(null, "In đề thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         });
 
