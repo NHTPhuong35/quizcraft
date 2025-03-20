@@ -263,6 +263,7 @@ public class UsersGUI extends JPanel implements MouseListener {
 
         // Xử lý kết quả
         if (result == JOptionPane.YES_OPTION) {
+            System.setProperty("swing.disableFileChooserSpeedFix", "true");
             JFileChooser fileChooser = new JFileChooser();
             int r = fileChooser.showOpenDialog(null);
 
@@ -283,6 +284,8 @@ public class UsersGUI extends JPanel implements MouseListener {
                 for (User u : list) {
                     uBLL.add(u);
                 }
+                addDataInTable(uBLL.getList());
+                CustomerAlert c = new CustomerAlert("Import thành công", 1);
             }
         }
     }
@@ -321,8 +324,7 @@ public class UsersGUI extends JPanel implements MouseListener {
                 continue;
             }
         }
-        addDataInTable(uBLL.getList());
-        CustomerAlert c = new CustomerAlert("Import thành công", 1);
+
         if (!emailRegex.isEmpty() || !fullnameRegex.isEmpty() || !passwordRegex.isEmpty()) {
             showInValidUserDialog(emailRegex, fullnameRegex, passwordRegex);
         }
