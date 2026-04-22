@@ -37,7 +37,7 @@ public class SignIn extends JFrame {
 
         // Layer SignUpPanel
         int w_signInPanel = width / 4 + 50;
-        int h_signInPanel = height / 2 + 160;
+        int h_signInPanel = height / 2 + 100;
         JPanel signInPanel = new SignInPanel(w_signInPanel, h_signInPanel);
         signInPanel.setBounds(70, (height - h_signInPanel) / 2, w_signInPanel, h_signInPanel);
 
@@ -89,7 +89,6 @@ public class SignIn extends JFrame {
 
         private int width;
         private int height;
-        private JButton btn_google;
         private CircleButton btn_sign_in;
         private JLabel btn_sign_up;
         private JPanel P_password;
@@ -127,24 +126,7 @@ public class SignIn extends JFrame {
             passwordPane = new InputTypePassword("Mật khẩu", width - 40, 42, values.color_snow, values.color_thistle, values.color_violet);
             P_password.add(passwordPane);
 
-            // - or -
-            JLabel or = new JLabel("- or -", SwingConstants.CENTER);
-            or.setFont(new Font("Inter", Font.BOLD, 14));
-            or.setForeground(values.color_chinese_violet);
-            or.setPreferredSize(new Dimension(width, (int) or.getPreferredSize().getHeight()));
-
-            //Nut Google
-            btn_google = new JButton();
-            ImageIcon icon_google = values.resizeImage(getClass().getResource("/images/icon-google.png"), 30, 30);
-            btn_google.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            btn_google.setBackground(values.color_snow);
-            btn_google.setPreferredSize(new Dimension(width - 40, 42));
-            btn_google.setIcon(icon_google);
-            btn_google.setFocusPainted(false);
-            btn_google.setBorder(null);
-            btn_google.addMouseListener(this);
-
-            //Khoang cach giua nut google va nut Dang nhap
+            //Khoang cach giua input password va nut Dang nhap
             JLabel distance = new JLabel("");
             distance.setPreferredSize(new Dimension(width, 10));
             // Nút "Đăng nhập"
@@ -166,8 +148,6 @@ public class SignIn extends JFrame {
             add(label);
             add(usernamePane);
             add(P_password);
-            add(or);
-            add(btn_google);
             add(distance);
             add(btn_sign_in);
             add(btn_sign_up);
@@ -180,20 +160,26 @@ public class SignIn extends JFrame {
                 CustomerAlert c = new CustomerAlert("Mật khẩu không để trống", 2);
             } else {
                 UserBLL userBLL = new UserBLL();
-                User u = userBLL.search(email);
-                if (u == null) {
-                    CustomerAlert c = new CustomerAlert("Người dùng không tồn tại", 2);
+
+                if (!userBLL.checkEmail(email)) {
+                    CustomerAlert c = new CustomerAlert("Email không hợp lệ!", 2);
+                } else if (!userBLL.checkPassword(pass)) {
+                    CustomerAlert c = new CustomerAlert("Mật khẩu từ 5 đến 10 ký tự, chứa ít nhất 1 chữ số và 1 ký tự đặc biệt!", 2);
                 } else {
-                    if (pass.equals(u.getPassword())) {
-                        CustomerAlert c = new CustomerAlert("Đăng nhập thành công", 1);
-                        dispose();
-                        SwingUtilities.invokeLater(() -> new HomeScreen(u));
+                    User u = userBLL.search(email);
+                    if (u == null) {
+                        CustomerAlert c = new CustomerAlert("Người dùng không tồn tại", 2);
                     } else {
-                        CustomerAlert c = new CustomerAlert("Mật khẩu không chính xác", 2);
+                        if (userBLL.hashSHA256(pass).equals(u.getPassword())) {
+                            CustomerAlert c = new CustomerAlert("Đăng nhập thành công", 1);
+                            dispose();
+                            SwingUtilities.invokeLater(() -> new HomeScreen(u));
+                        } else {
+                            CustomerAlert c = new CustomerAlert("Mật khẩu không chính xác", 2);
+                        }
                     }
                 }
             }
-
         }
 
         private void regexSignUp(String email, String pass, String re_pass) {
@@ -207,18 +193,26 @@ public class SignIn extends JFrame {
                 CustomerAlert c = new CustomerAlert("Mật khẩu nhập lại không khớp!", 2);
             } else {
                 UserBLL userBLL = new UserBLL();
-                User u = userBLL.search(email);
-                if (u == null) { //Chưa tồn tại email
-                    CustomerAlert c = new CustomerAlert("Đăng kí thành công", 1);
-                    usernamePane.setText(email);
-                    passwordPane.setPassword(pass);
-                    retype_passwordPane.setPassword("");
-                    SignIn();
-                    u = new User(1, "Ẩn danh", "Ẩn danh", email, pass, 0);
-                    userBLL.add(u);
+
+                if (!userBLL.checkEmail(email)) {
+                    CustomerAlert c = new CustomerAlert("Email không hợp lệ!", 2);
+                } else if (!userBLL.checkPassword(pass)) {
+                    CustomerAlert c = new CustomerAlert("Mật khẩu từ 5 đến 10 ký tự, chứa ít nhất 1 chữ số và 1 ký tự đặc biệt!", 2);
                 } else {
-                    CustomerAlert c = new CustomerAlert("Email đã tồn tại! Vui lòng sử dụng email khác", 2);
+                    User u = userBLL.search(email);
+                    if (u == null) { //Chưa tồn tại email
+                        CustomerAlert c = new CustomerAlert("Đăng kí thành công", 1);
+                        usernamePane.setText(email);
+                        passwordPane.setPassword(pass);
+                        retype_passwordPane.setPassword("");
+                        SignIn();
+                        u = new User(1, "Ẩn danh", "Ẩn danh", email, userBLL.hashSHA256(pass), 0);
+                        userBLL.add(u);
+                    } else {
+                        CustomerAlert c = new CustomerAlert("Email đã tồn tại! Vui lòng sử dụng email khác", 2);
+                    }
                 }
+
             }
 
         }
@@ -243,13 +237,10 @@ public class SignIn extends JFrame {
         @Override
         public void mouseClicked(MouseEvent e) {
             Object source = e.getSource();
-            if (source == btn_google) {
-                btn_google.setBackground(values.color_thistle);
-            } else if (source == btn_sign_in) {
+            if (source == btn_sign_in) {
                 btn_sign_in.setBackground(values.color_thistle);
                 String email = usernamePane.getText();
                 String password = passwordPane.getPassword();
-                System.out.println("e: " + email + ", p: " + password);
                 if (isSignIn) {
                     regexSignIn(email, password);
                 } else {
@@ -279,7 +270,6 @@ public class SignIn extends JFrame {
                     passwordPane.setPlaceHolder("Mật khẩu");
                     SignIn();
                 }
-                
 
             }
         }
@@ -295,9 +285,7 @@ public class SignIn extends JFrame {
         @Override
         public void mouseEntered(MouseEvent e) {
             Object source = e.getSource();
-            if (source == btn_google) {
-                btn_google.setBackground(values.color_thistle);
-            } else if (source == btn_sign_in) {
+            if (source == btn_sign_in) {
                 btn_sign_in.setBackground(values.color_thistle);
             } else if (source == btn_sign_up) {
                 System.out.println("Facebook button clicked!");
@@ -307,9 +295,7 @@ public class SignIn extends JFrame {
         @Override
         public void mouseExited(MouseEvent e) {
             Object source = e.getSource();
-            if (source == btn_google) {
-                btn_google.setBackground(values.color_snow);
-            } else if (source == btn_sign_in) {
+            if (source == btn_sign_in) {
                 btn_sign_in.setBackground(values.color_chinese_violet);
             } else if (source == btn_sign_up) {
                 System.out.println("Facebook button clicked!");

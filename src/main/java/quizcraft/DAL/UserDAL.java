@@ -4,6 +4,7 @@
  */
 package quizcraft.DAL;
 
+import java.sql.PreparedStatement;
 import quizcraft.BLL.User;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -11,10 +12,6 @@ import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- *
- * @author hp
- */
 public class UserDAL extends ConnectDatabase {
     
     public UserDAL() {
@@ -33,7 +30,12 @@ public class UserDAL extends ConnectDatabase {
         if (rs != null) {
             try {
                 while (rs.next()) {
-                    User s = new User(rs.getInt("userID"),rs.getString("userName"), rs.getString("userFullName"), rs.getString("userEmail"), rs.getString("userPassword"), rs.getInt("isAdmin"));
+                    User s = new User(rs.getInt("userID"),
+                            rs.getString("userName"), 
+                            rs.getString("userFullName"), 
+                            rs.getString("userEmail"), 
+                            rs.getString("userPassword"), 
+                            rs.getInt("isAdmin"));
                     list.add(s);
                 }
             } catch (SQLException ex) {
@@ -60,12 +62,29 @@ public class UserDAL extends ConnectDatabase {
     }
     
     public void update(User u) {
-        try {
-            connect();
-            String query = " UPDATE users SET userName='" + u.getName()+ "', userEmail='"+u.getEmail()+"', userPassword = '"+u.getPassword()+"', userFullName = '"+u.getFullName()+"', isAdmin = "+u.getIsAdmin()+" WHERE userID=" + u.getId()+ "";
-            executeUpdate(query);
-            disconnect();
-        } catch (SQLException e) {
+    String query = "UPDATE users SET userName = ?, userEmail = ?, userPassword = ?, userFullName = ?, isAdmin = ? WHERE userID = ?";
+    try {
+        connect(); 
+        PreparedStatement stmt = getConnection().prepareStatement(query);
+        stmt.setString(1, u.getName());
+        stmt.setString(2, u.getEmail());
+        stmt.setString(3, u.getPassword());
+        stmt.setString(4, u.getFullName());
+        stmt.setInt(5, u.getIsAdmin());
+        stmt.setInt(6, u.getId());
+
+        int rowsUpdated = stmt.executeUpdate();
+        if (rowsUpdated > 0) {
+            System.out.println("Cập nhật thành công!");
+        } else {
+            System.out.println("Không tìm thấy user để cập nhật.");
         }
+        
+        stmt.close();
+        disconnect();
+    } catch (SQLException e) {
+        e.printStackTrace(); // Log lỗi chi tiết
     }
+}
+
 }

@@ -4,26 +4,12 @@
  */
 package quizcraft.DAL;
 
-/**
- *
- * @author hp
- */
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class ConnectDatabase {
 
@@ -37,11 +23,10 @@ public class ConnectDatabase {
 
     public ConnectDatabase() {
         url = "jdbc:mysql://localhost:3306/";
-        dbName = "ql_thitn";
+        dbName = "tracnghiem";
         driver = "com.mysql.cj.jdbc.Driver";
         userName = "root";
         password = "Phuong35";
-
     }
 
     public void connect() throws SQLException {

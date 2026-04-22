@@ -54,7 +54,7 @@ public class CenterHome extends JPanel implements MouseListener {
         setLayout(new BorderLayout(0, 0));
         setBackground(values.color_light_snow);
         setOpaque(true);
-        setBorder(new EmptyBorder(0, 0, 0, 10));
+        setBorder(new EmptyBorder(0, 0, 10, 10));
         init();
     }
 
@@ -258,19 +258,29 @@ public class CenterHome extends JPanel implements MouseListener {
                 if (t_email.isEmpty() && fullname.isEmpty()) {
                     CustomerAlert c = new CustomerAlert("Nhập thông tin cần đổi!", 3);
                 } else {
-                    if (!t_email.isEmpty()) {
+                    UserBLL userBLL = new UserBLL();
+                    if(!t_email.isEmpty() && !userBLL.checkEmail(t_email)){
+                        CustomerAlert c = new CustomerAlert("Email không hợp lệ", 2);
+                    }else if(!fullname.isEmpty() && !userBLL.checkFullName(fullname)){
+                        CustomerAlert c = new CustomerAlert("Vui lòng nhập họ và tên!", 2);
+                    }else if(userBLL.search(t_email) != null){
+                        CustomerAlert c = new CustomerAlert("Email đã tồn tại!", 2);
+                    }else{
+                        if (!t_email.isEmpty()) {
                         HomeScreen.inforAccount.setEmail(t_email);
                     }
                     if (!fullname.isEmpty()) {
                         HomeScreen.inforAccount.setFullName(fullname);
                     }
-                    UserBLL userBLL = new UserBLL();
+                    
                     userBLL.update(HomeScreen.inforAccount);
                     CustomerAlert c = new CustomerAlert("Lưu thành công!", 1);
                     f.dispose();
                     showInfor.dispose();
                     JL_hello_Account.setText("     Xin Chào! "+fullname);
                     JL_name_Account.setText(HomeScreen.inforAccount.getName());
+                    }
+                    
                 }
 
             }
@@ -358,16 +368,19 @@ public class CenterHome extends JPanel implements MouseListener {
                 String t_old_pass = old_pass.getPassword();
                 String t_new_pass = new_pass.getPassword();
                 String t__re_new_pass = re_new_pass.getPassword();
+                UserBLL uBLL = new UserBLL();
                 if (t_old_pass.isEmpty() || t_new_pass.isEmpty() || t__re_new_pass.isEmpty()) {
                     CustomerAlert c = new CustomerAlert("Vui lòng nhập đầy đủ các trường!", 3);
+                }else if(!uBLL.checkPassword(t_new_pass) || !uBLL.checkPassword(t_old_pass) || !uBLL.checkPassword(t__re_new_pass)){
+                     CustomerAlert c = new CustomerAlert("Mật khẩu từ 5 đến 10 ký tự, chứa ít nhất 1 chữ số và 1 ký tự đặc biệt!", 2);
                 } else {
 
-                    if (!t_old_pass.equals(HomeScreen.inforAccount.getPassword())) {
+                    if (!uBLL.hashSHA256(t_old_pass).equals(HomeScreen.inforAccount.getPassword())) {
                         CustomerAlert c = new CustomerAlert("Mật khẩu hiện tại không chính xác!", 2);
-                    } else if (!t_new_pass.equals(t__re_new_pass)) {
+                    } else if (!uBLL.hashSHA256(t_new_pass).equals(uBLL.hashSHA256(t__re_new_pass))) {
                         CustomerAlert c = new CustomerAlert("Mật khẩu nhập lại không chính xác!", 2);
                     } else {
-                        HomeScreen.inforAccount.setPassword(t_new_pass);
+                        HomeScreen.inforAccount.setPassword(uBLL.hashSHA256(t_new_pass));
                         UserBLL userBLL = new UserBLL();
                         userBLL.update(HomeScreen.inforAccount);
                         CustomerAlert c = new CustomerAlert("Lưu thành công!", 1);

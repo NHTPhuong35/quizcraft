@@ -21,13 +21,14 @@ public class WestMenu extends JPanel {
     private JLabel[] JL_chucnangs; // Mảng lưu các JLabel chức năng
     private Color colorDefault = values.color_thistle; // Màu mặc định
     private Color colorSelected = values.color_violet; // Màu khi được chọn
+    private boolean isAnimate = false;
 
     public WestMenu(int w, int h) {
         width = w;
         height = h;
-        
+
         if (HomeScreen.inforAccount.getIsAdmin() == 1) {
-            listChucNang = new String[]{"Đề thi", "Chủ đề", "Câu hỏi", "Lịch sử", "Người dùng", "Thống kê"};
+            listChucNang = new String[]{"Đề thi", "Câu hỏi", "Người dùng", "Thống kê"};
         } else {
             listChucNang = new String[]{"Đề thi", "Lịch sử"};
         }
@@ -61,9 +62,6 @@ public class WestMenu extends JPanel {
                 case "Đề thi":
                     name_icon += "exam.png";
                     break;
-                case "Chủ đề":
-                    name_icon += "topic.png";
-                    break;
                 case "Câu hỏi":
                     name_icon += "question.png";
                     break;
@@ -92,9 +90,12 @@ public class WestMenu extends JPanel {
             JL_chucnangs[i].addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
-                    animateRectangle(index * 50 + 5);
-                    highlightSelected(index);
-                    handleItemSelected(listChucNang[index]);
+                    if (!isAnimate) {
+                        isAnimate = !isAnimate;
+                        animateRectangle(index * 50 + 5);
+                        highlightSelected(index);
+                        handleItemSelected(listChucNang[index]);
+                    }
                 }
             });
 
@@ -116,7 +117,7 @@ public class WestMenu extends JPanel {
 
     // Hiệu ứng animation di chuyển JP_rectangle
     private void animateRectangle(int targetY) {
-        Timer timer = new Timer(10, null);
+        Timer timer = new Timer(5, null);
         timer.addActionListener(e -> {
             if (rectangleY < targetY) {
                 rectangleY += 5; // Dịch chuyển xuống
@@ -129,7 +130,9 @@ public class WestMenu extends JPanel {
                     rectangleY = targetY;
                 }
             } else {
+
                 timer.stop(); // Dừng khi đạt vị trí mong muốn
+                isAnimate = !isAnimate;
             }
             JP_rectangle.setBounds(width - 5, rectangleY, 5, 40);
             repaint();
@@ -158,19 +161,21 @@ public class WestMenu extends JPanel {
                 CenterHome.setCenterContent(new UsersGUI(w, h));
                 break;
             case "Đề thi":
-                CenterHome.setCenterContent(new JPanel());
-                break;
+                if (HomeScreen.inforAccount.getIsAdmin() == 1) {
+                    CenterHome.setCenterContent(new ExamGUI(w, h));
+                    break;
+                } else if (HomeScreen.inforAccount.getIsAdmin() == 0) {
+                    CenterHome.setCenterContent(new ExamListGUI(HomeScreen.inforAccount.getId(), w, h));
+                    break;
+                }
             case "Câu hỏi":
-                CenterHome.setCenterContent(new JPanel());
+                CenterHome.setCenterContent(new TopicGUI(w, h));
                 break;
             case "Lịch sử":
                 CenterHome.setCenterContent(new ResultGUI(w, h));
                 break;
             case "Thống kê":
-                CenterHome.setCenterContent(new JPanel());
-                break;
-            case "Chủ đề":
-                CenterHome.setCenterContent(new TopicGUI(w, h));
+                CenterHome.setCenterContent(new StatisticUI(w, h));
                 break;
         }
     }
